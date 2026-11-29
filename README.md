@@ -68,7 +68,7 @@ Ce que fait le serveur :
 ## Images
 
 - **Pack démo** : 6 jeux fictifs (« Chroniques d'Astral II », « Chroniques d'Astral : Origines », « Ferro Nexus III », « Lune Pâle », « Le Récif Perdu », « Néon Velours ») et 48 vues. Tout est dessiné par le code (`js/demo.js`). Le décor dépend de la région de la carte, donc la vue donne des indices sur l'endroit.
-- **Vrais jeux** : 1709 vues de 161 vrais jeux, trouvées en ligne, avec leur position sur la carte (`packs/vrais-jeux.js`). Chaque jeu a la même chance d'être tiré, quel que soit son nombre de vues.
+- **Vrais jeux** : 1735 vues de 161 vrais jeux, trouvées en ligne, avec leur position sur la carte (`packs/vrais-jeux.js`). Chaque jeu a la même chance d'être tiré, quel que soit son nombre de vues.
   - **Panoramas 360°** :
     - *The Legend of Zelda: Breath of the Wild* : 47 vues sur 29 lieux, tirées du projet de fan [Zelda BotW Street View](https://nassimsoftware.github.io/zeldabotwstreetview/) (Nassim's Software), qui fournit aussi la carte et la position de chaque vue.
     - *The Elder Scrolls V: Skyrim* : 13 vues (Solitude, Markarth, Riften, Windhelm, Collège de Fortdhiver…) tirées de [Skyrim Panoramas](https://www.snakebytestudios.com/articles/gaming/skyrim-panoramas/) (Snakebyte Studios), placées sur la carte papier du jeu.
@@ -134,14 +134,14 @@ Ce que fait le serveur :
     | Euro Truck Simulator 2 | Londres, Paris, Berlin, Prague, Vienne, Cologne, Milan, Liverpool, Cracovie, Hanovre |
     | American Truck Simulator | Los Angeles, Las Vegas, San Francisco, Phoenix, Sacramento, San Diego, Tucson, Oakland (port), Reno, Elko |
     | Final Fantasy XII | Cité impériale d'Archadès, Jahara, terre des Garifs, Mont Bur-Omisace, Plaine d'Ozmone, Bois de Feywood, Forteresse de Nalbina, Côte de Phon, Hauts plateaux de Tchita, Cité céleste de Bhujerba, Nécropole de Nabudis |
-    | Dragon's Dogma | Cathédrale de Gran Soren, Tour de Lune-Bleue, Le Campement, Butte de Hillfigure, Bois de la Sorcière, Cassardis, Les Catacombes, Le Grand Mur (campement) |
+    | Dragon's Dogma | Cathédrale de Gran Soren, Tour de Lune-Bleue, Le Campement, Butte de Hillfigure, Bois de la Sorcière, Cassardis, Les Catacombes, Le Grand Mur (campement), Pierres du Courage, Vieille Garnison |
     | Dark Souls II | Majula, Tour de flamme de Heide, Bastille perdue, Donjon de fer, Forêt des géants déchus, Château de Drangleic, Donjon d'Aldia, Ravin noir, Quai de Personne, Sanctuaire de l'hiver |
     | Shadow of the Colossus | Temple de l'Adoration, Clairière ombragée (nord-ouest), Chutes brumeuses, Gorge de l'arche de pierre, Falaise de l'est, Forteresse du désert, Forêt d'automne, Sceau brisé, Cap de l'ouest, Repaire sur la mesa, Marais asséché, Pont du nord, Terres dévastées |
     | The Legend of Zelda: Echoes of Wisdom | Bourg d'Hyrule, Village Cocorico, Village Goron, Village Gerudo, Lac Hylia, Ranch d'Hyrule, Village de Suthorn, Lac Cœur, Village Zora de la rivière, Sanctuaire du Nord |
     | Fable II | Bowerstone (marché), Bloodstone, Wraithmarsh, Brightwood, Fairfax Gardens, Bowerstone (vieille ville), Bowerstone (cimetière) |
     | Dragon Age: The Veilguard | Minrathous (Tevinter), Forêt d'Arlathan, Weisshaupt (Anderfels), Côte de Rivain, Nécropole (Nevarra) |
     | Pillars of Eternity | Defiance Bay (Copperlane), Caed Nua, Twin Elms (Hearthsong), Defiance Bay (Heritage Hill), Gilded Vale, Raedric's Hold, Dyrford Village, Defiance Bay (Ondra's Gift), Oldsong, Burial Isle |
-    | Mount & Blade II: Bannerlord | Ville de Vlandie, Ville aserai (sud), Village de Battanie, Seonon, Sargot |
+    | Mount & Blade II: Bannerlord | Ville de Vlandie, Ville aserai (sud), Village de Battanie, Seonon, Sargot, Zeonica |
     | ARK: Survival Evolved | Herbivore Island, The Dead Island, Cratère du volcan |
     | Conan Exiles | Sepermeru, New Asagarth, Black Galleon, Mounds of the Dead, The Summoning Place, The Temple of Frost, The Great Dam, Hullshatter Cove, The Eye that Never Closes, Westwatch Keep |
     | Dishonored 2 | Conservatoire royal (Cyria Gardens), District minier de Batista, Institut Addermire, Quartier d'Aventa, Manoir mécanique, Palais royal (Grand Palace), Manoir Stilton, Carrière nord de Shindaerey, Pêcheries de Santiago, Place de la Haute Cyria |
@@ -188,7 +188,7 @@ Ce que fait le serveur :
     | Black Myth: Wukong | Montagne du Vent Noir : à l'orée de la forêt, Montagne du Vent Noir : temple de Guanyin, Montagne du Vent Noir : sentier du Serpent, Montagne du Vent Noir : devant la caverne, Montagne du Vent Noir : pic Bodhi, Montagne du Vent Noir : collines de l'avant, Montagne du Vent Noir : bosquet de la Griffe du Loong, Montagne du Vent Noir : collines de l'arrière |
     | Infinity Nikki | Florawish : guilde des stylistes, Florawish : puits de la Fortune, Colline des Reliques, Résidence du maire (Florawish), Cabane du chasseur d'insectes, Florawish : auberge Daisy, Florawish : sanctuaire de l'Observateur |
     | Firewatch | Hawk's Rest, Lac Jonesy, Thunder Canyon, Téléphérique de Thorofare, Beartooth Point, Grotte 452, Two Forks Lookout, Largage de ravitaillement |
-    | Life is Strange | Le phare, La casse (American Rust), Two Whales Diner, Blackwell Academy, La grange (the barn), Le château d'eau, Parking de Blackwell |
+    | Life is Strange | Le phare, La casse (American Rust), Two Whales Diner, Blackwell Academy, La grange (the barn), Le château d'eau, Parking de Blackwell, La plage (camping-car de Frank) |
     | Need for Speed Unbound | City Pier, Planque de Rüdiger, Garage Rydell's Rydes, Storm Drain, Dômes de la carrière, Usine automobile (piste d'essai), Port d'Edgewater, Chantier de Griffith, Parc d'Underwood, Tunnel de Jefferson, Powderhound, Université |
     | Need for Speed: Underground 2 | Aéroport international de Bayview, Beacon Hill East, City Center, Fort Union, Jackson Heights, Pigeon Park, Stade (Cooper Field), Beacon Hill West, Coal Harbor East, Gare de triage de Coal Harbor |
     | Need for Speed: Hot Pursuit | Big Timber Forest, Barrage de Carson Ridge, Grand Ocean Coast, East Gorge Canyon, Boulder Desert, Parc de Mission Beach, Phare de Coral Bay, Tunnel de Memorial Valley, Eagle Crest, Rockingham Point |
@@ -221,22 +221,22 @@ Ce que fait le serveur :
     | Apex Legends | Le Baromètre, Ship Fall, North Pad, Le Moulin (The Mill), Storm Catcher, Cenote Cave, Checkpoint, L'Antenne (The Antenna), Repaire des Prowlers (Prowler Den) |
     | Skull and Bones | Three Brothers, Île Michel, Sunken Goldmine, The Oubliette, Great Ukuta, Dragon's Back, Return Fleet Bight, Vorona Falls, Ruined Lighthouse, Dutchman's Camp |
     | Borderlands 2 | Sanctuary, Opportunity, Friendship Gulag, Bloodshot Stronghold, Frostburn Canyon, Southern Shelf Bay, Thousand Cuts, Lynchwood, Tundra Express, Wildlife Exploitation Preserve |
-    | Alan Wake | Bright Falls (Bright's Diner), Stucky's Gas Station, Cauldron Lake Lodge, Sparkling River Estates, station KBF-FM, ville fantôme, Mirror Peak, Lovers' Peak |
+    | Alan Wake | Bright Falls (Bright's Diner), Stucky's Gas Station, Cauldron Lake Lodge, Sparkling River Estates, station KBF-FM, ville fantôme, Mirror Peak, Lovers' Peak, Bright Falls Coal Mine Museum, Elderwood National Park (centre d'accueil) |
     | Ni no Kuni: La Vengeance de la Sorcière Céleste | Castaway Cove, Al Mamoon, Ding Dong Dell, Hamelin, Nevermore, la Fée-Terre, Temple des Épreuves, Yule |
     | Among Us (vues d'*Among Us 3D*, carte de la Skeld) | Cafétéria, Infirmerie, Armes, Navigation, Stockage, Réacteur, Boucliers, Sécurité, Administration, Oxygène (O2) |
-    | Burnout Paradise | Quartier général des garde-côtes, Maplemount Country Club, Paradise Square, stade des Wildcats, barrage de Rockridge, Waterfront Plaza |
+    | Burnout Paradise | Quartier général des garde-côtes, Maplemount Country Club, Paradise Square, stade des Wildcats, barrage de Rockridge, Waterfront Plaza, Dead Man's Edge |
     | Tower of Fantasy | Usines et fermes de Banges, quai de Loen, ruines de la station de signal, forêt du Septième Jour, tour Omnium de Navia, Cimetière d'Astra, Anchorville, Ceinture rouillée (Rusty Belt), Piliers cramoisis |
     | Fallout 2 (plans de zones isométriques du jeu) | Arroyo, Klamath, New Reno, Vault City, la Tanière (Den), Gecko, Redding, Broken Hills, Navarro (base principale), Ghost Farm |
     | South Park: The Stick of Truth | École primaire de South Park, hôtel de ville, terrain de basket du parc, centre communautaire, U-Stor-It, ferme, Centre commercial de South Park, Étang de Stark |
     | LEGO City Undercover | Commissariat, château de Fort Meadows, île de Lady Liberty, Unisphère, aéroport, Honey Hotel, île Albatross, tour Fusileani, Mont Cashmore, Bibliothèque de LEGO City |
     | Outer Wilds | Timber Hearth, Brittle Hollow, Giant's Deep, Jumeaux du sablier (Ash Twin), Hollow's Lantern, Ember Twin (canon gravitationnel), Canon sondeur orbital, Dark Bramble (cimetière nomaï), Interloper (cœur de la comète) |
-    | Pathologic 2 | Théâtre, Cathédrale, La Coquille (The Nutshell), Mairie, Hospice d'Aspity, Antre du Haruspice, Shekhen |
+    | Pathologic 2 | Théâtre, Cathédrale, La Coquille (The Nutshell), Mairie, Hospice d'Aspity, Antre du Haruspice, Shekhen, La Termitière, Le Cœur brisé, Stillwater d'Eva, La Gare, Loft de Peter, Forteresse de Notkin, Cachette de Rubin |
     | Soulmask | Pyramide de la forêt tropicale, Pyramide du désert, Pyramide de la montagne enneigée, Pyramide du plateau, Pyramide de la colline |
-    | Schedule I | Grange, Casino, Motel, Hyland Auto, Agence immobilière de Ray, Entrepôt |
-    | Control | Salle du conseil, Exécutif central, Cafétéria, Affaires exécutives, Salle du courrier, Courrier mort |
+    | Schedule I | Grange, Casino, Motel, Hyland Auto, Agence immobilière de Ray, Entrepôt, Laverie, Lave-auto Top Dog, Taco Ticklers |
+    | Control | Salle du conseil, Exécutif central, Cafétéria, Affaires exécutives, Salle du courrier, Courrier mort, Bureau du directeur |
     | God of War Ragnarök | Mines de Jarnsmida, Sables de Sverd, Niðavellir |
-    | The Planet Crafter | Cénote, Chute d'eau, Grottes arc-en-ciel, Chutes rouges, Rivière aux champignons, Chutes de sable |
-    | Grand Theft Auto VI (carte officielle « Visit Leonida ») | Starlet Motel à Port Gellhorn, Sahara Arena (Downtown Vice City), Watson Bay, The Rusty Anchor à Key Lento, Ambrosia, Hotel Valetta à Vice Beach |
+    | The Planet Crafter | Cénote, Chute d'eau, Grottes arc-en-ciel, Chutes rouges, Rivière aux champignons, Chutes de sable, Désert de dunes, Porte des étoiles (désert de la Porte), Cascades, Aiguilles fissurées, Champs de soufre |
+    | Grand Theft Auto VI (carte officielle « Visit Leonida ») | Starlet Motel à Port Gellhorn, Sahara Arena (Downtown Vice City), Watson Bay, The Rusty Anchor à Key Lento, Ambrosia, Hotel Valetta à Vice Beach, La Perle (Vice City), Stockyard (Vice City), Peacock Bay (Vice City) |
     | The Legend of Zelda: Tears of the Kingdom | Ville Gerudo, Village de Hateno, Pics jumeaux, Île d'Eventide |
 
     Les captures portant le logo ou le nom du jeu ont été écartées. Les positions ont été relevées à la main sur les cartes (noms de lieux quand la carte en a, sinon repères visibles) : elles sont justes à quelques pourcents de la carte.
