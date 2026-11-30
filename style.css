@@ -550,6 +550,8 @@ svg.fxi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-wi
 .sabwait { min-height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--line); background: var(--panel3); color: var(--mut); font-family: var(--fd); font-size: 16px; text-transform: uppercase; letter-spacing: .5px; }
 .sabi { display: inline-flex; vertical-align: -3px; margin-left: 5px; color: var(--bad); }
 .sabi svg { width: 15px; height: 15px; }
+.shi { display: inline-flex; vertical-align: -3px; margin-left: 5px; color: var(--sea); } /* mon bouclier pour la manche suivante */
+.shi svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
 /* en jeu, chez la cible */
 #pano { transition: filter 1.2s ease; }
 #game.fogged #pano { filter: blur(18px); }

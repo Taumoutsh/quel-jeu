@@ -37,6 +37,9 @@ const bad = async (p) => { for (let k = 0; k < 3; k++) { await p.evaluate("QJ.su
     const u = {}; for (const [k, P] of [["H", H], ["G1", G1], ["G2", G2]]) u[k] = await P.evaluate("QJ.A.uid");
     check(st1 && JSON.stringify(st1.can) === JSON.stringify([u.G2]) && !("tok" in st1), "droit de saboter pour le dernier seulement, sans jeton (" + JSON.stringify(st1 && st1.can) + ")");
     check(st1.sh.includes(u.H) && !st1.sh.includes(u.G1), "bouclier pour le jeu trouvé du premier coup");
+    check(!!(await H.$("#rvTable .shi")) && !(await G1.$("#rvTable .shi")) && !(await G2.$("#rvTable .shi")), "icône de bouclier à côté de son nom chez le joueur protégé seulement");
+    check(!/Bouclier/.test(await H.innerText("#rvTable")), "icône seule, sans texte visible");
+    if (shot) await (await H.$("#rvTable")).screenshot({ path: shot + "/sab-bouclier.png" });
     check(await G2.isVisible("#sabCard") && !(await H.isVisible("#sabCard")) && !(await G1.isVisible("#sabCard")), "encart « Saboter » chez le dernier seulement");
     if (shot) { await G2.evaluate("document.getElementById('sabCard').scrollIntoView()"); await G2.screenshot({ path: shot + "/sab-encart.png", fullPage: false }); }
     const diffs = await G2.evaluate(() => new Promise((res) => { const el = document.getElementById("sabCard"); const seen = [el.innerHTML]; const mo = new MutationObserver(() => seen.push(el.innerHTML)); mo.observe(el, { childList: true, subtree: true, characterData: true }); setTimeout(() => { mo.disconnect(); res(seen); }, 3000); }));

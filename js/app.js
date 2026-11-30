@@ -676,6 +676,15 @@
   const SAB_ORDER = ["fog", "map", "sand", "tries", "help"];
   // logo du mode : une explosion
   const BOOM = "<svg class='boom' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 1.5 14.1 6.2 16.6 4 15.8 7.8 21.4 6.6 17.9 10.9 20.6 12 17.3 13.1 20.8 17.1 16.1 16.8 16.5 19.8 13.7 17.2 12 22.6 10 17.7 7.6 19.6 8.2 16.2 3 17.2 6.2 13.1 2.6 12 6.5 10.8 3.3 7 8 7.3 7.5 4.3 10.3 6.8Z'/><circle class='core' cx='12' cy='12' r='2.6'/></svg>";
+  const SHIELD = "<svg class='fxi' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/></svg>";
+  // mon bouclier pour la manche suivante (jeu trouvé du premier coup sans aide, ou sabotée à cette manche), seulement
+  // quand quelqu'un peut saboter : juste une icône à côté de mon nom dans le tableau des résultats (demande du propriétaire)
+  function myShield() {
+    const st = A.st, sb = st && st.sb;
+    if (!sb || !sabCanFor(st.i + 1) || !(sb.can || []).length) return "";
+    const why = (sb.sh || []).includes(A.uid) ? "jeu trouvé du premier coup" : (sb.no || []).includes(A.uid) ? "sabotée à cette manche" : "";
+    return why ? "<span class='shi' title='Bouclier à la manche " + (st.i + 2) + " : personne ne peut te saboter (" + why + ")'>" + SHIELD + "<span class='sr'> (bouclier à la manche suivante)</span></span>" : "";
+  }
   const ICON_CHECK = "<svg class='fxi' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12l5 5 9-10'/></svg>";
   const sabOn = () => !!(A.st && A.st.cfg && A.st.cfg.sab && A.nroom && (A.mode === "host" || A.mode === "guest"));
   const sabLevel = () => SAB_LEVELS[(A.st && A.st.cfg && A.st.cfg.sab) | 0] || SAB_LEVELS[1];
@@ -892,7 +901,7 @@
     // choix de la cible et de l'effet
     const all = players(true).filter((p) => p.u).map((p) => ({ p, tot: totalOf(p.r) })).sort((a, b) => b.tot - a.tot);
     const taken = new Set((sb.pend || []).filter((e) => e.f !== me).map((e) => e.t));
-    const reason = (p) => p.alive === false ? "Absent" : (sb.sh || []).includes(p.u) ? "<svg class='fxi' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/></svg>Bouclier" : (sb.no || []).includes(p.u) ? "Sabotée à cette manche" : taken.has(p.u) ? "Déjà visée" : "";
+    const reason = (p) => p.alive === false ? "Absent" : (sb.sh || []).includes(p.u) ? SHIELD + "Bouclier" : (sb.no || []).includes(p.u) ? "Sabotée à cette manche" : taken.has(p.u) ? "Déjà visée" : "";
     const sel = A.sabSel && A.sabSel.r === r ? A.sabSel : (A.sabSel = { r, t: null, x: "fog" });
     const fxs = SAB_ORDER.filter((k) => sabFxOk(k, cfg));
     if (!fxs.includes(sel.x)) sel.x = fxs[0];
@@ -1586,7 +1595,7 @@
       const nm = !x ? "—" : x[0] === 3 ? "<span class='ko'>0</span>" : fmt(x[1]);
       const loc = !x || x[0] !== 2 ? "—" : fmt(x[2]);
       const sx = sabOf(p.u);
-      return "<tr><td class='who'>" + whoCell(p, sx ? "<span class='sabi' title='" + esc(SAB_FX[sx.x].name) + "'>" + SAB_FX[sx.x].ico + "</span>" : "") + "</td><td class='n'>" + nm + "</td><td class='n'>" + loc + "</td><td class='n'><b>" + fmt(roundPts(x)) + "</b>" + (x && x[6] ? "<span class='bst' title='Boost de rapidité'>" + BOLT + fmt(x[6]) + "</span>" : "") + "</td><td class='n mut'>" + fmt(tot) + "</td></tr>";
+      return "<tr><td class='who'>" + whoCell(p, (sx ? "<span class='sabi' title='" + esc(SAB_FX[sx.x].name) + "'>" + SAB_FX[sx.x].ico + "</span>" : "") + (p.me ? myShield() : "")) + "</td><td class='n'>" + nm + "</td><td class='n'>" + loc + "</td><td class='n'><b>" + fmt(roundPts(x)) + "</b>" + (x && x[6] ? "<span class='bst' title='Boost de rapidité'>" + BOLT + fmt(x[6]) + "</span>" : "") + "</td><td class='n mut'>" + fmt(tot) + "</td></tr>";
     }).join("");
     setHTML($("rvTable"), "<tr><th>Joueur</th><th class='n' title='Points pour le nom du jeu'>Jeu</th><th class='n'>Position</th><th class='n'>Manche</th><th class='n'>Total</th></tr>" + rows);
     if (A.screen === "reveal") { renderRevealPins(); renderSab(); }
