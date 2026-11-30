@@ -117,9 +117,12 @@ const bad = async (p) => { for (let k = 0; k < 3; k++) { await p.evaluate("QJ.su
     await G1.evaluate((f) => { QJ.A.R.sab = { f, t: QJ.A.uid, x: "help" }; }, u.G2);
     await G1.fill("#gInput", "Grand"); await G1.dispatchEvent("#gInput", "input"); await wait(250);
     check(!(await G1.isVisible("#sugg")), "sans aide : pas de suggestions");
-    await G2.evaluate((f) => { QJ.A.R.sab = { f, t: QJ.A.uid, x: "map" }; QJ.A.R.t0 = Date.now(); }, u.G1);
+    await G2.evaluate((f) => { QJ.A.R.sab = { f, t: QJ.A.uid, x: "map" }; QJ.A.R.t0 = Date.now() - 20000; }, u.G1);
+    await wait(1500);
+    check(await G2.isVisible("#hSab") && !/\d+ s/.test(await G2.innerText("#hSab")), "carte cachée : pas de décompte tant que le jeu n'est pas trouvé (" + JSON.stringify(await G2.innerText("#hSab")) + ")");
     await G2.evaluate("QJ.submitGuess(QJ.A.R.game.t)"); await wait(500);
     check(await G2.isVisible("#mapVeil") && /Carte masquée/.test(await G2.innerText("#mapVeil")), "carte cachée : voile sur la carte");
+    check(/1[45] s/.test(await G2.innerText("#mapVeil")), "carte cachée : les 15 s partent quand il faut placer le lieu (" + JSON.stringify(await G2.innerText("#mapVeil")) + ")");
     if (shot) await G2.screenshot({ path: shot + "/sab-carte.png" });
     await G2.evaluate("(()=>{const R=QJ.A.R; R.pin={x:R.info.x,y:R.info.y}; QJ.validatePin();})()"); await wait(200);
     check((await G2.evaluate("QJ.A.R.phase")) === "map", "carte cachée : impossible de valider une position tant que le voile est là");

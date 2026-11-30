@@ -375,7 +375,11 @@
     pubT = setTimeout(() => {
       const p = { v: 1, u: A.uid, n: A.name, c: A.color, a: A.avatar, h: A.mode === "host" ? 1 : 0, g: A.gen, r: A.res.map((x) => x || null), hb: A.hb || 0, j: A.j || 0, vh: document.visibilityState === "hidden" ? 1 : 0, rd: A.ready && A.gen ? A.gen : 0, nx: A.nx != null ? A.nx : -1, sb: A.sbc || null };
       p.st = A.mode === "host" ? A.st : null;
-      if (A.nroom) A.nroom.presence(p).catch((e) => console.warn("presence", e)); // salle quittée entre-temps : rien
+      // le serveur refuse le rôle d'hôte tant qu'un autre hôte de la salle donne signe de vie ({ host: false }) :
+      // deux pages se croyaient hôtes (relève en fin de partie, puis « Rejouer » des deux côtés), chacune avec son
+      // propre salon : les « Prêt » de l'une n'étaient jamais vus par l'autre et la partie ne repartait pas
+      if (A.nroom) A.nroom.presence(p).then((d) => { A.hostRefused = !!(d && d.host === false && p.h === 1); if (A.hostRefused) checkHost(); })
+        .catch((e) => console.warn("presence", e)); // salle quittée entre-temps : rien
     }, 40);
   }
   async function joinRoom(code, create) {
@@ -466,9 +470,13 @@
     const best = hosts[0];
     if (A.mode === "host") {
       const mine = (A.st && A.st.term) || 0, theirs = best ? best.presence.st.term || 0 : -1;
-      if (best && (theirs > mine || (theirs === mine && A.myPeer && best.peer < A.myPeer))) {
-        A.mode = "guest"; A._stjs = null; A.hostPeer = best.peer; A.sawHost = true;
-        applyState(best.presence.st); publish();
+      if (best && (A.hostRefused || theirs > mine || (theirs === mine && A.myPeer && best.peer < A.myPeer))) {
+        A.mode = "guest"; A._stjs = null; A.hostPeer = best.peer; A.sawHost = true; A.hostRefused = false;
+        if (A.nroom && A.nroom.canCreate) A.nroom.canCreate(false);
+        const keepReady = A.ready && A.st && A.st.ph === "lobby" && best.presence.st.ph === "lobby"; // « Prêt » gardé d'un salon à l'autre
+        applyState(best.presence.st);
+        if (keepReady) A.ready = true;
+        publish(); if (A.screen === "lobby") showLobby();
         toast((best.presence.n || "Un joueur") + " est l'hôte de la partie.");
       }
       return;
@@ -656,7 +664,7 @@
   const SAB_FX = {
     fog: { name: "Brouillard", sub: "Image floue 10 s", dur: 10, verb: "a brouillé", you: "t'a brouillé !", ann: "Image floue pendant 10 s",
       ico: SVGI("<path d='M4 9h11a3 3 0 1 0-3-3'/><path d='M3 13h15a3 3 0 1 1-3 3'/><path d='M5 17h6'/>") },
-    map: { name: "Carte cachée", sub: "Carte masquée 15 s", dur: 15, verb: "a caché la carte de", you: "t'a caché la carte !", ann: "Carte masquée pendant 15 s",
+    map: { name: "Carte cachée", sub: "Carte masquée 15 s", dur: 15, verb: "a caché la carte de", you: "t'a caché la carte !", ann: "Carte masquée 15 s quand tu devras placer le lieu",
       ico: SVGI("<path d='M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z'/><path d='M9 4v14M15 6v14'/><path d='M3 3l18 18'/>") },
     sand: { name: "Sablier", sub: "Boost 2× plus court", rate: 2, verb: "a accéléré le sablier de", you: "a accéléré ton sablier !", ann: "Ton boost fond deux fois plus vite",
       ico: SVGI("<path d='M6 3h12M6 21h12'/><path d='M7 3c0 5 10 5 10 9s-10 4-10 9'/><path d='M17 3c0 5-10 5-10 9s10 4 10 9'/>") },
@@ -767,7 +775,16 @@
   const sabRate = () => (A.R && A.R.sab && A.R.sab.x === "sand" ? SAB_FX.sand.rate : 1);
   const noHelp = () => !!(A.R && A.R.sab && A.R.sab.x === "help");
   function triesFor() { const t = A.st.cfg.tries; return t && A.R && A.R.sab && A.R.sab.x === "tries" ? Math.max(1, t - 1) : t; }
-  function sabLeft() { const R = A.R, fx = R && R.sab && SAB_FX[R.sab.x]; if (!fx || !fx.dur) return 0; return Math.max(0, Math.ceil(fx.dur - Math.max(0, Date.now() - (R.t0 || 0)) / 1000)); }
+  // départ de l'effet : début de la manche, sauf « Carte cachée », qui ne compte qu'à partir du moment où la cible
+  // doit placer le lieu (R.mapT0, posé par nameFound) : avant, la carte ne sert pas, l'effet serait perdu
+  const sabFrom = (R) => (R.sab.x === "map" ? R.mapT0 || 0 : R.t0 || 0);
+  function sabLeft() {
+    const R = A.R, fx = R && R.sab && SAB_FX[R.sab.x];
+    if (!fx || !fx.dur) return 0;
+    const t0 = sabFrom(R);
+    if (!t0) return fx.dur; // pas encore commencé
+    return Math.max(0, Math.ceil(fx.dur - Math.max(0, Date.now() - t0) / 1000));
+  }
   const mapVeiled = () => !!(A.R && A.R.sab && A.R.sab.x === "map" && sabLeft() > 0);
   let sabAnnT = 0;
   function sabAnnounce() {
@@ -789,8 +806,9 @@
     veil.classList.toggle("hidden", !veilOn);
     if (veilOn) setHTML(veil, fx.ico + "<b>Carte masquée</b><span>" + left + " s</span>");
     const show = fx.dur ? left > 0 && R.phase !== "done" : R.phase !== "done";
+    const counting = fx.dur && sabFrom(R) > 0; // carte cachée avant la carte : icône seule, le décompte n'a pas commencé
     pill.classList.toggle("hidden", !show);
-    if (show) { setHTML(pill, fx.ico + (fx.dur ? "<span>" + left + " s</span>" : "")); pill.title = fx.name + " (sabotage de " + sabNameOf(e.f) + ")"; pill.setAttribute("aria-label", pill.title); }
+    if (show) { setHTML(pill, fx.ico + (counting ? "<span>" + left + " s</span>" : "")); pill.title = fx.name + " (sabotage de " + sabNameOf(e.f) + ")"; pill.setAttribute("aria-label", pill.title); }
     if (veilOn) $("bPin").disabled = true; else if (R.phase === "map") $("bPin").disabled = !R.pin;
   }
 
@@ -1351,6 +1369,7 @@
   function nameFound(typo) {
     const R = A.R;
     R.phase = "map";
+    R.mapT0 = Date.now(); // « Carte cachée » : le décompte part maintenant
     R.namePts = namePoints(R.errors);
     A.res[R.i] = [1, R.namePts, 0, R.errors, -1, -1]; publish();
     hidePanels(); $("pMap").classList.remove("hidden");

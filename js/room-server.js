@@ -111,6 +111,7 @@
           pres = Object.assign({}, pres, p); fire();
           const r = await post("presence", pres);
           if (!r.ok) throw Object.assign(new Error("présence refusée"), { code: String(r.status) });
+          return r.json().catch(() => ({})); // { ok: true } ou { ok: true, host: false } (rôle d'hôte refusé)
         },
         async leave() {
           closed = true; es.close(); clearInterval(poll); window.removeEventListener("pagehide", bye);
