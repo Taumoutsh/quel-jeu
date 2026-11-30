@@ -76,7 +76,7 @@ Ce que fait le serveur :
 ## Images
 
 - **Pack démo** : 6 jeux fictifs (« Chroniques d'Astral II », « Chroniques d'Astral : Origines », « Ferro Nexus III », « Lune Pâle », « Le Récif Perdu », « Néon Velours ») et 48 vues. Tout est dessiné par le code (`js/demo.js`). Le décor dépend de la région de la carte, donc la vue donne des indices sur l'endroit.
-- **Vrais jeux** : 1744 vues de 163 vrais jeux, trouvées en ligne, avec leur position sur la carte (`packs/vrais-jeux.js`). Chaque jeu a la même chance d'être tiré, quel que soit son nombre de vues.
+- **Vrais jeux** : 1784 vues de 163 vrais jeux, trouvées en ligne, avec leur position sur la carte (`packs/vrais-jeux.js`). Chaque jeu a la même chance d'être tiré, quel que soit son nombre de vues.
   - **Panoramas 360°** :
     - *The Legend of Zelda: Breath of the Wild* : 47 vues sur 29 lieux, tirées du projet de fan [Zelda BotW Street View](https://nassimsoftware.github.io/zeldabotwstreetview/) (Nassim's Software), qui fournit aussi la carte et la position de chaque vue.
     - *The Elder Scrolls V: Skyrim* : 13 vues (Solitude, Markarth, Riften, Windhelm, Collège de Fortdhiver…) tirées de [Skyrim Panoramas](https://www.snakebytestudios.com/articles/gaming/skyrim-panoramas/) (Snakebyte Studios), placées sur la carte papier du jeu.
@@ -94,8 +94,8 @@ Ce que fait le serveur :
     | Elden Ring | Église d'Elleh, Leyndell, château de Redmane, manoir du Volcan, manoir de Caria, Troisième église de Marika (Limgrave), Église de la communion draconique (Limgrave), Fort Haight (Limgrave), Pont des Saints (Limgrave), Lac Agheel (Limgrave) |
     | Genshin Impact | Port de Liyue, Inazuma, Sumeru, repaire de Stormterror, Dosdragon, Ville de Mondstadt, Khaj-Nisut, Sanctuaire de Sangonomiya, Sanctuaire d'Asase, Village de Qiaoying |
     | Assassin's Creed Odyssey | Athènes, Olympie, Cnossos, Mykonos, Argos, Delos - mont Cynthe, Sparte - statue de Léonidas, Mytilène (Lesbos), Naxos - port, Corinthe - temple d'Apollon |
-    | Assassin's Creed Origins | Memphis, Gizeh, Siwa, Cyrène, Fayoum, Alexandrie - phare de Pharos, Alexandrie - tombeau d'Alexandre, Krokodilopolis |
-    | Assassin's Creed IV: Black Flag | La Havane, Kingston, Nassau, Great Inagua, Cat Island, Crooked Island, Grand Cayman, Dry Tortuga |
+    | Assassin's Creed Origins | Memphis, Gizeh, Siwa, Cyrène, Fayoum (lac Moéris), Alexandrie - phare de Pharos, Alexandrie - tombeau d'Alexandre, Krokodilopolis, Gizeh (sommet de la grande pyramide), Hawara (pyramide d'Amenemhat III) |
+    | Assassin's Creed IV: Black Flag | La Havane, Kingston (Jamaïque), Nassau, Great Inagua, Cat Island, Crooked Island, Grand Cayman, Dry Tortuga, Isla de la Juventud (île des Pins) |
     | Fallout: New Vegas | Le Strip, Goodsprings, barrage Hoover, Primm, Novac, Jacobstown, Camp McCarran, Black Mountain, Base aérienne de Nellis, Nipton |
     | Cyberpunk 2077 | Marché de Kabuki, Wellsprings, Grand Imperial Mall (position au quartier près), Arasaka Waterfront (Watson), Corpo Plaza (City Center), Spatioport NCX (Night City), Jig-Jig Street (Japantown), Décharge municipale de Night City, Campus Kiroshi (Charter Hill), Eden Beach (Pacifica), Centrale nucléaire Petrochem, Biotechnica Flats (Badlands) |
     | Grand Theft Auto IV | Middle Park, Star Junction, Statue of Happiness, Broker Bridge, Hove Beach, The Monoglobe (Dukes), Welham Parkway (Bohan), Soldiers Plaza (Broker), Firefly Island, Algonquin Bridge |
@@ -111,9 +111,9 @@ Ce que fait le serveur :
     | World of Warcraft | Hurlevent, Forgefer, Baie-du-Butin, ruines de Lordaeron, Lune-d'Argent (Quel'Thalas), Mont Rochenoire (Blackrock Mountain) |
     | Mafia: Definitive Edition | Bar de Salieri, aéroport, Works Quarter, hôtel de ville, Porte de Chinatown, Dépôt postal fédéral, Église d'Oakwood, Gare centrale (Works Quarter), Galerie d'art de Lost Heaven, Fourrière des douanes fédérales |
     | Mafia III | Opéra, hôtel de ville, églises de Frisco Fields et de Pointe Verdun, fresque de Delray Hollow |
-    | Sleeping Dogs | Business District, North Point, Kennedy Town, Aberdeen, Cimetière de Hong Kong, Victoria Park, Government House, Parc de Yau Ling, Boardwalk (promenade) |
+    | Sleeping Dogs | Business District (Central), North Point, Kennedy Town, Aberdeen, Cimetière de Hong Kong, Victoria Park, Government House, Parc de Yau Ling, Boardwalk (promenade), Maison de Two Chin, Waterfront, Golden Koi, Yau Ling Courts |
     | Assassin's Creed Brotherhood | Colisée, arc de Constantin, Panthéon (Rome), Château Saint-Ange, Île Tibérine (repaire), Pont Saint-Ange |
-    | Assassin's Creed Revelations | Sainte-Sophie, palais de Topkapı, port de Galata |
+    | Assassin's Creed Revelations | Sainte-Sophie, Palais de Topkapı, Port de Galata, Hippodrome, Tour de Galata |
     | Assassin's Creed Mirage | Ville ronde, Harbiyah, Karkh, Abbasiyah (Bagdad) |
     | Final Fantasy XIV | Limsa Lominsa, Gridania, Ul'dah, Mor Dhona, Ala Mhigo (Gyr Abania) |
     | Sea of Thieves | Plunder, Sanctuary, Ancient Spire, Golden Sands, Smugglers' Bay, Cannon Cove, Lone Cove, Crook's Hollow, Thieves' Haven, Devil's Ridge |
@@ -129,12 +129,12 @@ Ce que fait le serveur :
     | Just Cause 3 | Mines de Cava Montana, province de Prospere, monastère, Citate di Ravello, Alte Potentia, Manaea, Costa Del Porto, Soliana, Cava Geminos Sud, Monastère Sancte Malco |
     | Grand Theft Auto III | Red Light District, Callahan Bridge, Belleville Park, Torrington, Cochrane Dam, Liberty Memorial Coliseum (Aspatria), Aéroport Francis International (Shoreside Vale), Chinatown (Portland) |
     | Grand Theft Auto: Liberty City Stories | Fort Staunton, Saint Mark's, Chinatown, Wichita Gardens, Bedford Point |
-    | Grand Theft Auto: Vice City Stories | Little Havana, Ocean Beach, Starfish Island, aéroport, Vice Point |
+    | Grand Theft Auto: Vice City Stories | Little Havana, Ocean Beach, Starfish Island, Aéroport international Escobar, Vice Point, Prawn Island, Little Haiti, Washington Beach, Leaf Links, Fort Baxter Air Base, Villa de Diaz (Starfish Island) |
     | Watch Dogs: Legion | Tour de Londres, Trafalgar Square, Big Ben, Buckingham, Tate Modern, Gare de Charing Cross, Brixton Arcade, Pont de Westminster, Piccadilly Circus, Gare de King's Cross |
     | Need for Speed: Most Wanted | Campus de Rosewood, Highlander Stadium, Century Square, Riverfront Stadium, aéroport, Hillcrest (Rosewood), Heritage Heights (Rosewood), Petersburg, Chantier naval Masterson |
-    | Far Cry 6 | Esperanza, port de La Joya, Sierra Perdida, Conuco, Armonía (Quito), Maldito, Concepción, Segunda, Fort Quito |
+    | Far Cry 6 | Esperanza (capitale), Port de La Joya (Madrugada), Sierra Perdida (Madrugada), Conuco (Madrugada), Armonía (Quito), Maldito, Concepción, Segunda, Fort Quito, Poste de contrôle de Cape Santa María, Poste de contrôle de Sagrado, CCE Electrical Station 31, Gran Roca Telecom Station, GDP Oil Platform |
     | The Crew 2 | Central Park, South Beach, le Strip, Millennium Park, Seattle, Golden Gate Bridge (San Francisco), Santa Fe, Nashville, Brooklyn (New York), Centre-ville de La Nouvelle-Orléans |
-    | Bully | Bullworth Academy, Bullworth Town, Phare (plage d'Old Bullworth Vale), Bibliothèque de l'Académie, The Happy Mullet (Bullworth Town), Worn In (Bullworth Town) |
+    | Bully | Bullworth Academy, Bullworth Town, Carnaval (Big Canyon Railway), Phare (plage d'Old Bullworth Vale), Bibliothèque de l'Académie, The Happy Mullet (Bullworth Town), Worn In (Bullworth Town), Épave du navire pirate, Radeau du lac, Maison de Tad (Old Bullworth Vale), Cimetière de Bullworth, Voies ferrées de la gare, Terrain de caravanes |
     | DayZ | Chernogorsk, Elektrozavodsk, Berezino, Novodmitrovsk, Severograd, Gorka, Svetlojarsk, Krasnostav, Kamyshovo, Balota |
     | PUBG: Battlegrounds | Pochinki, Georgopol, Yasnaya Polyana, Primorsk, base militaire (Erangel), Stalber (Erangel), Novorepnoye, le port (Erangel), École rouge de Rozhok (Erangel), Hôpital (Erangel), Centrale de Mylta Power (Erangel) |
     | Call of Duty: Warzone | Station TV, aéroport, port, carrière, fermes (Verdansk), Barrage de Gora (Verdansk), Stade de Verdansk (Verdansk), Prison de Zordaya (Verdansk), Gare de Verdansk (Verdansk), Cimetière d'avions de Zhokov (Verdansk) |
@@ -168,13 +168,13 @@ Ce que fait le serveur :
     | Metal Gear Solid V: The Phantom Pain | Forteresse de Spugmay (Afghanistan), Caserne de Wakh Sind (Afghanistan), Da Ghwandai Khar (Afghanistan), Centrale électrique de Serak (Afghanistan), Camp de base central (Afghanistan), Avant-poste de Yakho Oboo, Da Shago Kallai, Da Wialo Kallai, Poste de communication est, Ruines d'Aabe Shifap |
     | Escape from Tarkov | Customs : sortie Crossroads, Customs : sortie des dortoirs (V-Ex), Customs : passage vers Factory, Customs : passage vers Reserve, Customs : passage vers Shoreline, Customs : Trailer Park, Customs : vieille station-service, Customs : bunker ZB-1011, Customs : voie ferrée vers le port, Customs : bateau du contrebandier |
     | Valorant | Ascent : site A, Ascent : site B, Ascent : Market, Ascent : Mid Bottom, Ascent : spawn des défenseurs, Ascent : Catwalk, Ascent : spawn des attaquants, Ascent : Wine, Ascent : B Lobby, Ascent : Pizza, Ascent : Courtyard, Ascent : Mid Top, Ascent : Garden, Ascent : A Lobby |
-    | Counter-Strike 2 | Dust II : site B, Dust II : spawn CT, Dust II : entrée de Long A, Dust II : mid, Dust II : spawn T, Dust II : site A, Dust II : Short A, Dust II : fosse de Long A |
-    | Counter-Strike: Global Offensive | Dust II : tunnels inférieurs, Dust II : connecteur de Long A, Dust II : haut du mid, Dust II : voiture de Long A, Dust II : CT mid, Dust II : Football |
+    | Counter-Strike 2 | Dust II : site B, Dust II : spawn CT, Dust II : entrée de Long A, Dust II : mid, Dust II : CT mid |
+    | Counter-Strike: Global Offensive | Dust II : spawn T, Dust II : site A, Dust II : Short A, Dust II : fosse de Long A, Dust II : tunnels supérieurs, Dust II : tunnels inférieurs, Dust II : connecteur de Long A, Dust II : haut du mid, Dust II : voiture de Long A, Dust II : CT mid, Dust II : Football, Dust II : site B (cour), Dust II : Xbox (mid), Dust II : portes de Long A, Dust II : catwalk |
     | Overwatch 2 | King's Row (Londres), Dorado (Mexique), Ilios (Grèce), Busan (Corée du Sud), Paraíso (Rio de Janeiro), Blizzard World (Californie), Numbani (Nigeria) |
     | Arma 3 | Kavala, Aéroport international d'Altis, Sofia, Zaros, Neochori |
     | Team Fortress 2 | 2Fort : le pont, 2Fort : salle des renseignements RED, 2Fort : remparts RED, 2Fort : cour RED, 2Fort : entrée de la spirale RED |
     | Minecraft Dungeons | Squid Coast, Soggy Swamp, Redstone Mines, Desert Temple, Highblock Halls, Obsidian Pinnacle, Pumpkin Pastures, Cacti Canyon, Fiery Forge, Creeper Woods |
-    | Left 4 Dead 2 | The Parish : débarquement du bateau, The Parish : Bienville Park, The Parish : statue équestre, The Parish : gare routière, The Parish : marché du front de mer |
+    | Left 4 Dead 2 | The Parish : débarquement du bateau, The Parish : Bienville Park, The Parish : statue équestre, The Parish : gare routière, The Parish : marché du front de mer, The Parish : boutique vaudou |
     | Dishonored | Prison de Coldridge, Place Holger, Île de Kingsparrow, Le pub des Hound Pits, Distillerie de whiskey de Dunwall, Tour de l'horloge, Pont de Kaldwin, Tour de Dunwall, Abattoir Rothwild, Berges du quartier des Drapers |
     | The Last of Us | Boston : le Capitole, Barrage de Tommy (Wyoming), Université du Colorado oriental, Salt Lake City, Seattle, Santa Barbara, Île Catalina, Waverly Township, Hôpital Saint Mary (Salt Lake City) |
     | Fallout 3 | Tenpenny Tower, Washington Monument, Big Town, Jefferson Memorial, Canterbury Commons, Megaton, Rivet City, Le Capitole, La Citadelle, Paradise Falls |
@@ -232,21 +232,21 @@ Ce que fait le serveur :
     | Alan Wake | Bright Falls (Bright's Diner), Stucky's Gas Station, Cauldron Lake Lodge, Sparkling River Estates, station KBF-FM, ville fantôme, Mirror Peak, Lovers' Peak, Bright Falls Coal Mine Museum, Elderwood National Park (centre d'accueil) |
     | Ni no Kuni: La Vengeance de la Sorcière Céleste | Castaway Cove, Al Mamoon, Ding Dong Dell, Hamelin, Nevermore, la Fée-Terre, Temple des Épreuves, Yule |
     | Among Us (vues d'*Among Us 3D*, carte de la Skeld) | Cafétéria, Infirmerie, Armes, Navigation, Stockage, Réacteur, Boucliers, Sécurité, Administration, Oxygène (O2) |
-    | Burnout Paradise | Quartier général des garde-côtes, Maplemount Country Club, Paradise Square, stade des Wildcats, barrage de Rockridge, Waterfront Plaza, Dead Man's Edge |
+    | Burnout Paradise | Quartier général des garde-côtes, Maplemount Country Club, Paradise Square, Stade des Wildcats, Barrage de Rockridge, Waterfront Plaza, Dead Man's Edge, Auto Repair (Sunset Valley, nord), Auto Repair (Sunset Valley, sud), Auto Repair (Heartbreak Hills), Auto Repair (Big Surf), Auto Repair (South Bay) |
     | Tower of Fantasy | Usines et fermes de Banges, quai de Loen, ruines de la station de signal, forêt du Septième Jour, tour Omnium de Navia, Cimetière d'Astra, Anchorville, Ceinture rouillée (Rusty Belt), Piliers cramoisis |
     | Fallout 2 (plans de zones isométriques du jeu) | Arroyo, Klamath, New Reno, Vault City, la Tanière (Den), Gecko, Redding, Broken Hills, Navarro (base principale), Ghost Farm |
-    | South Park: The Stick of Truth | École primaire de South Park, hôtel de ville, terrain de basket du parc, centre communautaire, U-Stor-It, ferme, Centre commercial de South Park, Étang de Stark |
+    | South Park: The Stick of Truth | École primaire de South Park, Hôtel de ville, Terrain de basket du parc, Centre communautaire de Park County, U-Stor-It, Ferme, Centre commercial de South Park, Étang de Stark, Rédaction du journal (News Office), Banque de South Park, Maison de Cartman, Maison de Kyle, Maison de Kenny |
     | LEGO City Undercover | Commissariat, château de Fort Meadows, île de Lady Liberty, Unisphère, aéroport, Honey Hotel, île Albatross, tour Fusileani, Mont Cashmore, Bibliothèque de LEGO City |
     | Outer Wilds | Timber Hearth, Brittle Hollow, Giant's Deep, Jumeaux du sablier (Ash Twin), Hollow's Lantern, Ember Twin (canon gravitationnel), Canon sondeur orbital, Dark Bramble (cimetière nomaï), Interloper (cœur de la comète) |
     | Pathologic 2 | Théâtre, Cathédrale, La Coquille (The Nutshell), Mairie, Hospice d'Aspity, Antre du Haruspice, Shekhen, La Termitière, Le Cœur brisé, Stillwater d'Eva, La Gare, Loft de Peter, Forteresse de Notkin, Cachette de Rubin |
     | Soulmask | Pyramide de la forêt tropicale, Pyramide du désert, Pyramide de la montagne enneigée, Pyramide du plateau, Pyramide de la colline |
     | Schedule I | Grange, Casino, Motel, Hyland Auto, Agence immobilière de Ray, Entrepôt, Laverie, Lave-auto Top Dog, Taco Ticklers |
-    | Control | Salle du conseil, Exécutif central, Cafétéria, Affaires exécutives, Salle du courrier, Courrier mort, Bureau du directeur |
+    | Control | Salle du conseil, Exécutif central, Cafétéria, Affaires exécutives, Salle du courrier, Courrier mort, Bureau du directeur, Département des communications, Comptabilité, Pneumatiques |
     | God of War Ragnarök | Mines de Jarnsmida, Sables de Sverd, Niðavellir |
     | The Planet Crafter | Cénote, Chute d'eau, Grottes arc-en-ciel, Chutes rouges, Rivière aux champignons, Chutes de sable, Désert de dunes, Porte des étoiles (désert de la Porte), Cascades, Aiguilles fissurées, Champs de soufre |
     | Grand Theft Auto VI (carte officielle « Visit Leonida ») | Starlet Motel à Port Gellhorn, Sahara Arena (Downtown Vice City), Watson Bay, The Rusty Anchor à Key Lento, Ambrosia, Hotel Valetta à Vice Beach, La Perle (Vice City), Stockyard (Vice City), Peacock Bay (Vice City) |
     | The Legend of Zelda: Tears of the Kingdom | Ville Gerudo, Village de Hateno, Pics jumeaux, Île d'Eventide |
-    | Disco Elysium (positions de la carte interactive du wiki) | Whirling-in-Rags, Le Monument, Librairie, La Promenade, Bâtiment FELD |
+    | Disco Elysium (positions de la carte interactive du wiki) | Whirling-in-Rags, Le Monument, Librairie, La Promenade, Bâtiment FELD, Secrétariat du port |
     | Pillars of Eternity II: Deadfire | Sayuka, Tikawara, Neketaka (palais de Kahanga), Port Maje |
 
     Les captures portant le logo ou le nom du jeu ont été écartées. Les positions ont été relevées à la main sur les cartes (noms de lieux quand la carte en a, sinon repères visibles) : elles sont justes à quelques pourcents de la carte.
