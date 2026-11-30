@@ -109,7 +109,8 @@
     { s: "Just Cause", a: [], g: [["Just Cause 2", "jc2"], ["Just Cause 3", "jc3"]] },
     { s: "Dragon's Dogma", a: [], g: [["Dragon's Dogma", "dragons dogma dark arisen", "ddda"], ["Dragon's Dogma 2", "dd2"]] },
     { s: "Fable", a: [], g: [["Fable", "fable the lost chapters"], ["Fable II", "fable 2"], ["Fable III", "fable 3"]] },
-    { s: null, g: [["Pillars of Eternity", "pillars"], ["Mount & Blade II: Bannerlord", "bannerlord", "mount and blade 2", "mount and blade ii"],
+    { s: "Pillars of Eternity", a: ["pillars", "poe"], g: [["Pillars of Eternity", "pillars 1", "poe 1"], ["Pillars of Eternity II: Deadfire", "deadfire", "pillars of eternity 2", "pillars 2", "poe 2", "poe ii"]] },
+    { s: null, g: [["Mount & Blade II: Bannerlord", "bannerlord", "mount and blade 2", "mount and blade ii"],
       ["ARK: Survival Evolved", "ark", "ark survival"], ["Conan Exiles"], ["New World", "new world aeternum"],
       ["Kingdoms of Amalur: Reckoning", "kingdoms of amalur", "amalur", "kingdoms of amalur re-reckoning"], ["Arma 3", "arma iii"], ["Minecraft Dungeons", "mc dungeons"]] },
     { s: null, g: [["Guild Wars 2", "gw2", "guild wars"], ["The Crew 2", "crew 2", "the crew"], ["Bully", "canis canem edit", "bully scholarship edition"]] },
@@ -260,7 +261,7 @@
       ["Euro Truck Simulator 2", "ets2"], ["American Truck Simulator", "ats", "american truck sim"], ["Spore"], ["Grounded"], ["The Forest"], ["Sons of the Forest"],
       ["Death's Door"], ["Ico"], ["7 Days to Die", "7dtd", "7 days"], ["Skull and Bones", "skull & bones", "skull and bones"], ["Hunt: Showdown", "hunt", "hunt showdown"], ["Jak and Daxter"], ["Spyro Reignited Trilogy", "spyro"],
       ["Ni no Kuni: La Vengeance de la Sorcière Céleste", "ni no kuni", "ni no kuni wrath of the white witch", "wrath of the white witch", "la vengeance de la sorciere celeste"], ["Burnout Paradise", "burnout"], ["Tower of Fantasy", "tof"],
-      ["South Park: The Stick of Truth", "south park", "stick of truth", "le baton de la verite", "south park le baton de la verite"], ["LEGO City Undercover", "lego city", "lego city undercover"], ["Pathologic 2", "pathologic", "pathologic 2"], ["Soulmask", "soul mask"], ["Schedule I", "schedule 1", "schedule one"], ["The Planet Crafter", "planet crafter"],
+      ["South Park: The Stick of Truth", "south park", "stick of truth", "le baton de la verite", "south park le baton de la verite"], ["LEGO City Undercover", "lego city", "lego city undercover"], ["Pathologic 2", "pathologic", "pathologic 2"], ["Soulmask", "soul mask"], ["Schedule I", "schedule 1", "schedule one"], ["The Planet Crafter", "planet crafter"], ["Disco Elysium", "disco"],
     ]},
   ];
 

@@ -75,7 +75,7 @@ Ce que fait le serveur :
 ## Images
 
 - **Pack démo** : 6 jeux fictifs (« Chroniques d'Astral II », « Chroniques d'Astral : Origines », « Ferro Nexus III », « Lune Pâle », « Le Récif Perdu », « Néon Velours ») et 48 vues. Tout est dessiné par le code (`js/demo.js`). Le décor dépend de la région de la carte, donc la vue donne des indices sur l'endroit.
-- **Vrais jeux** : 1735 vues de 161 vrais jeux, trouvées en ligne, avec leur position sur la carte (`packs/vrais-jeux.js`). Chaque jeu a la même chance d'être tiré, quel que soit son nombre de vues.
+- **Vrais jeux** : 1744 vues de 163 vrais jeux, trouvées en ligne, avec leur position sur la carte (`packs/vrais-jeux.js`). Chaque jeu a la même chance d'être tiré, quel que soit son nombre de vues.
   - **Panoramas 360°** :
     - *The Legend of Zelda: Breath of the Wild* : 47 vues sur 29 lieux, tirées du projet de fan [Zelda BotW Street View](https://nassimsoftware.github.io/zeldabotwstreetview/) (Nassim's Software), qui fournit aussi la carte et la position de chaque vue.
     - *The Elder Scrolls V: Skyrim* : 13 vues (Solitude, Markarth, Riften, Windhelm, Collège de Fortdhiver…) tirées de [Skyrim Panoramas](https://www.snakebytestudios.com/articles/gaming/skyrim-panoramas/) (Snakebyte Studios), placées sur la carte papier du jeu.
@@ -245,6 +245,8 @@ Ce que fait le serveur :
     | The Planet Crafter | Cénote, Chute d'eau, Grottes arc-en-ciel, Chutes rouges, Rivière aux champignons, Chutes de sable, Désert de dunes, Porte des étoiles (désert de la Porte), Cascades, Aiguilles fissurées, Champs de soufre |
     | Grand Theft Auto VI (carte officielle « Visit Leonida ») | Starlet Motel à Port Gellhorn, Sahara Arena (Downtown Vice City), Watson Bay, The Rusty Anchor à Key Lento, Ambrosia, Hotel Valetta à Vice Beach, La Perle (Vice City), Stockyard (Vice City), Peacock Bay (Vice City) |
     | The Legend of Zelda: Tears of the Kingdom | Ville Gerudo, Village de Hateno, Pics jumeaux, Île d'Eventide |
+    | Disco Elysium (positions de la carte interactive du wiki) | Whirling-in-Rags, Le Monument, Librairie, La Promenade, Bâtiment FELD |
+    | Pillars of Eternity II: Deadfire | Sayuka, Tikawara, Neketaka (palais de Kahanga), Port Maje |
 
     Les captures portant le logo ou le nom du jeu ont été écartées. Les positions ont été relevées à la main sur les cartes (noms de lieux quand la carte en a, sinon repères visibles) : elles sont justes à quelques pourcents de la carte.
   - La visionneuse affiche une capture plate en plein écran ; on la déplace en glissant et on zoome comme pour un 360°.
