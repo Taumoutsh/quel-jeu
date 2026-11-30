@@ -548,6 +548,9 @@ svg.fxi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-wi
 .sabfeed .sfl svg { color: var(--bad-txt); width: 20px; height: 20px; }
 .sabnote { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 13px; color: var(--mut); }
 .sabwait { min-height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--line); background: var(--panel3); color: var(--mut); font-family: var(--fd); font-size: 16px; text-transform: uppercase; letter-spacing: .5px; }
+.news { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; margin: -6px auto 14px; padding: 6px 14px; border-radius: 999px; background: var(--acc-soft); border: 1px solid rgba(244, 183, 64, .45); color: var(--txt); font-size: 14px; } /* annonce d'une nouveauté sur l'accueil */
+.news b { color: var(--acc); font-family: var(--fd); text-transform: uppercase; letter-spacing: .4px; font-weight: 700; }
+.news .boom { width: 18px; height: 18px; color: var(--acc); }
 .sabi { display: inline-flex; vertical-align: -3px; margin-left: 5px; color: var(--bad); }
 .sabi svg { width: 15px; height: 15px; }
 .shi { display: inline-flex; vertical-align: -3px; margin-left: 5px; color: var(--sea); } /* mon bouclier pour la manche suivante */
