@@ -47,7 +47,7 @@
   const A = {
     name: LS.get("name", ""),
     color: LS.get("color", COLORS[(Math.random() * COLORS.length) | 0]),
-    cfg: Object.assign({ rounds: 5, time: 120, tries: 3, hints: 1, speed: 1, pack: "real", pub: 0 }, LS.get("cfg", {})),
+    cfg: Object.assign({ rounds: 5, time: 120, tries: 3, hints: 1, speed: 1, pack: "real", pub: 0, sab: 0 }, LS.get("cfg", {})),
     caps: { db: null, room: null, assets: null, user: null },
     lib: { scenes: {}, maps: {}, games: {} }, libReady: false,
     matcher: null,
@@ -86,6 +86,9 @@
   // remplace le contenu d'un élément seulement s'il a changé : les présences arrivent plusieurs fois par seconde
   // (signal de vie de chaque joueur) et reconstruire un tableau sous le doigt faisait perdre le clic sur le bouton voisin
   function setHTML(el, html) { if (el._html === html) return false; el.innerHTML = html; el._html = html; return true; }
+  // même chose en ignorant les identifiants internes des avatars (avatarSVG en tire un nouveau à chaque appel) :
+  // un contenu avec des avatars n'est pas reconstruit sous le doigt tant qu'il ne change pas vraiment
+  function setHTMLa(el, html) { const k = html.replace(/\bav[a-z]\d+/g, ""); if (el._htmlk === k) return false; el.innerHTML = html; el._htmlk = k; return true; }
   function show(id) { for (const s of SCREENS) $(s).classList.toggle("hidden", s !== id); A.screen = id; if (id !== "game" && cdT) stopCountdown(); unbusyAll(); placeFooter(id); }
   // pied de page : nom du site, année, version ; en bas de l'écran affiché (chaque écran défile seul),
   // jamais pendant une manche ni sur ses résultats
@@ -370,7 +373,7 @@
     saveSession();
     clearTimeout(pubT);
     pubT = setTimeout(() => {
-      const p = { v: 1, u: A.uid, n: A.name, c: A.color, a: A.avatar, h: A.mode === "host" ? 1 : 0, g: A.gen, r: A.res.map((x) => x || null), hb: A.hb || 0, j: A.j || 0, vh: document.visibilityState === "hidden" ? 1 : 0, rd: A.ready && A.gen ? A.gen : 0, nx: A.nx != null ? A.nx : -1 };
+      const p = { v: 1, u: A.uid, n: A.name, c: A.color, a: A.avatar, h: A.mode === "host" ? 1 : 0, g: A.gen, r: A.res.map((x) => x || null), hb: A.hb || 0, j: A.j || 0, vh: document.visibilityState === "hidden" ? 1 : 0, rd: A.ready && A.gen ? A.gen : 0, nx: A.nx != null ? A.nx : -1, sb: A.sbc || null };
       p.st = A.mode === "host" ? A.st : null;
       if (A.nroom) A.nroom.presence(p).catch((e) => console.warn("presence", e)); // salle quittée entre-temps : rien
     }, 40);
@@ -505,7 +508,7 @@
   function onPeers() {
     refreshSeen(); trackPlayers();
     checkHost();
-    if (A.mode === "host") { hostRecordGone(); hostCheck(); hostReadyCheck(); hostNextRequests(); }
+    if (A.mode === "host") { hostRecordGone(); hostCheck(); hostReadyCheck(); hostNextRequests(); hostSabCollect(); hostSabCheck(); }
     renderPlayers();
     if (A.screen === "reveal") renderRevealTable();
     if (A.screen === "final") renderFinal();
@@ -516,7 +519,7 @@
     if (A._stjs === js) return;
     A._stjs = js;
     if (st.gen !== A.gen) {
-      A.gen = st.gen; A.res = []; A.R = null; A.shownReveal = -1; A.shownFinal = false; A.ready = false;
+      A.gen = st.gen; A.res = []; A.R = null; A.shownReveal = -1; A.shownFinal = false; A.ready = false; A.sbc = null; A.sabSel = null;
       A.j = st.ph === "lobby" ? 0 : st.ph === "play" ? st.i : st.ph === "rev" ? st.i + 1 : st.seq.length; // arrivé en cours de partie ?
       // page rechargée en pleine partie : on reprend ses réponses et sa manche d'arrivée
       if (A.resume && A.resume.gen === st.gen) { A.res = Array.isArray(A.resume.res) ? A.resume.res.slice() : []; A.j = A.resume.j | 0; }
@@ -538,7 +541,7 @@
     if (!st) return;
     if (st.ph === "lobby") showLobby();
     else if (st.ph === "play") { if (!A.R || A.R.i !== st.i) startRound(st.i); else if (A.screen !== "game") show("game"); }
-    else if (st.ph === "rev") { if (A.shownReveal !== st.i) showReveal(st.i); }
+    else if (st.ph === "rev" || st.ph === "sab") { if (A.shownReveal !== st.i) showReveal(st.i); else renderSab(); }
     else if (st.ph === "end") { if (!A.shownFinal) showFinal(); }
   }
 
@@ -551,7 +554,7 @@
     if (!seq.length) { toast("Aucune vue disponible pour ce choix d'images."); return; }
     cfg.rounds = seq.length;
     A.ready = false;
-    A.gen = rid(8); A.res = []; A.R = null; A.shownReveal = -1; A.shownFinal = false; A.j = 0; A.track = {};
+    A.gen = rid(8); A.res = []; A.R = null; A.shownReveal = -1; A.shownFinal = false; A.j = 0; A.track = {}; A.sbc = null; A.sabSel = null;
     // à plusieurs : décompte 3, 2, 1 chez tout le monde avant la 1re manche (t0 : départ, le chrono attend la fin)
     const cd = A.mode === "host" ? CD_MS : 0;
     A.st = { gen: A.gen, ph: "play", cfg, seq, i: 0, dl: newDeadline(cfg) + (cfg.time ? cd : 0), t0: cd ? Date.now() : 0, term: (A.st && A.st.term) || 0, gone: [] };
@@ -592,11 +595,12 @@
     const live = ps.filter((p) => p.active !== false && !(p.me && meAway));
     const allDone = live.length > 0 && live.every((p) => p.r[i] && p.r[i][0] >= 2);
     const timeUp = A.st.dl && Date.now() > A.st.dl + 1200;
-    if (allDone || timeUp) { A.st = Object.assign({}, A.st, { ph: "rev" }); publish(); route(); }
+    if (allDone || timeUp) goReveal();
   }
   // « Terminer la manche maintenant » : en temps illimité seulement (sinon, on attend la fin du temps)
   const canForceEnd = () => !!A.st && !A.st.cfg.time;
-  function hostForceEnd() { if (isHost() && A.st && A.st.ph === "play" && canForceEnd()) { A.st = Object.assign({}, A.st, { ph: "rev" }); publish(); route(); } }
+  function hostForceEnd() { if (isHost() && A.st && A.st.ph === "play" && canForceEnd()) goReveal(); }
+  function goReveal() { A.st = Object.assign({}, A.st, { ph: "rev" }); sabAward(); publish(); route(); }
   // Résultats d'une manche, hôte parti sur une autre application ou un autre onglet depuis plus de 20 s : les
   // autres voient aussi « Manche suivante ». Leur appui est une demande (présence nx = numéro de la manche) que
   // la page de l'hôte, toujours en marche, exécute ; l'hôte reste hôte et rien ne bouge s'il est sur la page.
@@ -619,7 +623,12 @@
   }
   function hostNext() {
     if (!isHost() || !A.st) return;
-    if (A.st.i + 1 < A.st.seq.length) A.st = Object.assign({}, A.st, { ph: "play", i: A.st.i + 1, dl: newDeadline(A.st.cfg) });
+    if (A.st.ph === "sab") return; // phase de sabotage : la manche suivante part toute seule (choix faits ou temps écoulé)
+    if (A.st.ph === "rev" && sabWaiting().length) { A.st = Object.assign({}, A.st, { ph: "sab", sbu: Date.now() + sabLevel().win * 1000 }); publish(); route(); return; }
+    nextRound();
+  }
+  function nextRound() {
+    if (A.st.i + 1 < A.st.seq.length) A.st = Object.assign({}, A.st, { ph: "play", i: A.st.i + 1, dl: newDeadline(A.st.cfg), sb: sabStart(A.st.i + 1) });
     else A.st = Object.assign({}, A.st, { ph: "end" });
     publish(); route();
   }
@@ -627,6 +636,244 @@
     A.gen = rid(8); A.res = []; A.R = null; A.shownReveal = -1; A.shownFinal = false; A.j = 0; A.track = {}; A.ready = false;
     A.st = { gen: A.gen, ph: "lobby", cfg: Object.assign({}, A.cfg), seq: [], i: -1, dl: 0, term: (A.st && A.st.term) || 0 };
     publish(); route();
+  }
+
+  // ------------------------------------------------------------------ mode Sabotage (à plusieurs)
+  // Réglage du salon cfg.sab : 0 = Non, 1 = Parfois, 2 = Souvent. Tout le dosage est ici (SAB_LEVELS) :
+  //   every : jetons distribués toutes les « every » manches ; share : part du bas du classement qui en reçoit un
+  //   (au moins le dernier, ex æquo compris) ; keep : jetons gardés au plus ; win : durée de la phase de sabotage (s).
+  // Forces des effets : SAB_FX (dur : durée en secondes ; rate : vitesse du sablier).
+  // Déroulé, tenu par l'hôte dans st.sb : à la fin d'une manche (goReveal → sabAward), boucliers (jeu trouvé du
+  // premier coup) et jetons ; chacun choisit sa cible et son effet (présence sb = { r, t, x } ou { r, p: 1 } pour
+  // passer), l'hôte valide (hostSabCollect : une seule attaque par cible, premier arrivé) ; « Manche suivante » ouvre
+  // la phase de sabotage (ph "sab", fin st.sbu) tant qu'un détenteur de jeton n'a pas choisi : la manche part quand
+  // tous ont choisi ou passé, ou à la fin du temps (hostSabCheck). Au départ de la manche (sabStart), les choix
+  // deviennent les sabotages de la manche (sb.cur, sb.ci = manche) et les jetons sont dépensés. Pas de points
+  // retirés : les effets gênent la cible pendant sa manche. La dernière manche ne se sabote pas.
+  const SAB_LEVELS = { 1: { every: 2, share: 0.5, keep: 1, win: 15 }, 2: { every: 1, share: 0.5, keep: 1, win: 15 } };
+  const SVGI = (d) => "<svg class='fxi' viewBox='0 0 24 24' aria-hidden='true'>" + d + "</svg>";
+  const SAB_FX = {
+    fog: { name: "Brouillard", sub: "Image floue 10 s", dur: 10, verb: "a brouillé", you: "t'a brouillé !", ann: "Image floue pendant 10 s",
+      ico: SVGI("<path d='M4 9h11a3 3 0 1 0-3-3'/><path d='M3 13h15a3 3 0 1 1-3 3'/><path d='M5 17h6'/>") },
+    map: { name: "Carte cachée", sub: "Carte masquée 15 s", dur: 15, verb: "a caché la carte de", you: "t'a caché la carte !", ann: "Carte masquée pendant 15 s",
+      ico: SVGI("<path d='M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z'/><path d='M9 4v14M15 6v14'/><path d='M3 3l18 18'/>") },
+    sand: { name: "Sablier", sub: "Boost 2× plus court", rate: 2, verb: "a accéléré le sablier de", you: "a accéléré ton sablier !", ann: "Ton boost fond deux fois plus vite",
+      ico: SVGI("<path d='M6 3h12M6 21h12'/><path d='M7 3c0 5 10 5 10 9s-10 4-10 9'/><path d='M17 3c0 5-10 5-10 9s10 4 10 9'/>") },
+    tries: { name: "Un essai de moins", sub: "Pour trouver le jeu", verb: "a retiré un essai à", you: "t'a retiré un essai !", ann: "Un essai de moins pour trouver le jeu",
+      ico: SVGI("<circle cx='12' cy='12' r='9'/><path d='M8 12h8'/>") },
+    help: { name: "Sans aide", sub: "Pas de suggestions", verb: "a privé d'aide", you: "t'a privé d'aide !", ann: "Pas de suggestions de titres",
+      ico: SVGI("<path d='M4 6h16M4 12h10M4 18h7'/><path d='M15 15l6 6M21 15l-6 6'/>") },
+  };
+  const SAB_ORDER = ["fog", "map", "sand", "tries", "help"];
+  // logo du mode : une explosion
+  const BOOM = "<svg class='boom' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 1.5 14.1 6.2 16.6 4 15.8 7.8 21.4 6.6 17.9 10.9 20.6 12 17.3 13.1 20.8 17.1 16.1 16.8 16.5 19.8 13.7 17.2 12 22.6 10 17.7 7.6 19.6 8.2 16.2 3 17.2 6.2 13.1 2.6 12 6.5 10.8 3.3 7 8 7.3 7.5 4.3 10.3 6.8Z'/><circle class='core' cx='12' cy='12' r='2.6'/></svg>";
+  const ICON_CHECK = "<svg class='fxi' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12l5 5 9-10'/></svg>";
+  const sabOn = () => !!(A.st && A.st.cfg && A.st.cfg.sab && A.nroom && (A.mode === "host" || A.mode === "guest"));
+  const sabLevel = () => SAB_LEVELS[(A.st && A.st.cfg && A.st.cfg.sab) | 0] || SAB_LEVELS[1];
+  // « un essai de moins » n'a de sens qu'avec au moins 2 essais, « sans aide » qu'avec les suggestions
+  const sabFxOk = (k, cfg) => !!SAB_FX[k] && (k === "tries" ? cfg.tries >= 2 : k === "help" ? !!cfg.hints : true);
+  const presOf = (p) => { const q = A.peers.find((x) => x.peer === p.peer); return (q && q.presence) || {}; };
+  const sabChoiceOf = (p) => (p.me ? A.sbc : presOf(p).sb) || null;
+  function sabNameOf(u) {
+    if (u === A.uid) return A.name;
+    const p = players(true).find((q) => q.u === u);
+    if (p) return p.name;
+    const g = ((A.st && A.st.gone) || []).find((x) => x.u === u);
+    return g ? g.name : "Un joueur";
+  }
+  // sabotage d'un joueur pendant la manche affichée (null s'il n'en subit pas)
+  function sabOf(u) { const sb = A.st && A.st.sb; return sb && sb.ci === A.st.i ? (sb.cur || []).find((e) => e.t === u) || null : null; }
+  // la manche r peut-elle être sabotée (choix ouverts pour elle) ?
+  const sabCanFor = (r) => sabOn() && !!A.st.sb && A.st.sb.r === r && r < A.st.seq.length - 1;
+  function sabAward() {
+    const st = A.st, i = st.i;
+    if (!sabOn() || A.mode !== "host") return;
+    const sb = Object.assign({ tok: {}, pend: [], cur: [], sh: [], no: [], ci: -1, aw: -1, r: -1 }, st.sb);
+    if (sb.aw === i) return;
+    sb.aw = i; sb.r = i + 1; sb.pend = [];
+    const ps = players(true).filter((p) => p.u && p.alive !== false);
+    // bouclier pour la manche suivante : jeu trouvé du premier coup
+    sb.sh = ps.filter((p) => { const x = p.r[i]; return x && (x[0] === 1 || x[0] === 2) && !x[3]; }).map((p) => p.u);
+    // pas deux manches de suite : les cibles de cette manche sont protégées à la suivante
+    sb.no = sb.ci === i ? (sb.cur || []).map((e) => e.t) : [];
+    const L = sabLevel();
+    if (i + 2 < st.seq.length && (i + 1) % L.every === 0) {
+      // jetons : le bas du classement (joueurs de cette manche), au moins le dernier, ex æquo compris
+      const ranked = ps.filter((p) => p.r[i]).map((p) => ({ u: p.u, tot: totalOf(p.r) })).sort((a, b) => b.tot - a.tot);
+      if (ranked.length >= 2) {
+        const k = Math.max(1, Math.floor(ranked.length * L.share)), cut = ranked[ranked.length - k].tot, tok = Object.assign({}, sb.tok);
+        for (const q of ranked) if (q.tot <= cut) tok[q.u] = Math.min(L.keep, (tok[q.u] | 0) + 1);
+        sb.tok = tok;
+      }
+    }
+    st.sb = sb;
+  }
+  function sabHolders() {
+    if (!A.st || !sabCanFor(A.st.i + 1)) return [];
+    const tok = A.st.sb.tok || {};
+    return players(true).filter((p) => p.u && p.alive !== false && (tok[p.u] | 0) > 0);
+  }
+  // détenteurs de jeton qui n'ont encore ni choisi (choix accepté par l'hôte) ni passé
+  function sabWaiting() {
+    const hold = sabHolders();
+    if (!hold.length) return [];
+    const sb = A.st.sb, done = new Set((sb.pend || []).map((e) => e.f));
+    return hold.filter((p) => { const c = sabChoiceOf(p); return !done.has(p.u) && !(c && c.r === sb.r && c.p); });
+  }
+  function hostSabCollect() {
+    if (A.mode !== "host" || !A.st || (A.st.ph !== "rev" && A.st.ph !== "sab") || !sabCanFor(A.st.i + 1)) return;
+    const sb = A.st.sb, cfg = A.st.cfg, choice = {};
+    for (const p of sabHolders()) {
+      const c = sabChoiceOf(p);
+      if (c && c.r === sb.r && !c.p && typeof c.t === "string" && sabFxOk(c.x, cfg)) choice[p.u] = c;
+    }
+    const alive = new Set(players(true).filter((p) => p.alive !== false && p.u).map((p) => p.u));
+    const pend = [], taken = new Set();
+    // ordre d'arrivée : les choix déjà acceptés et inchangés d'abord, puis les nouveaux
+    for (const e of sb.pend || []) { const c = choice[e.f]; if (c && c.t === e.t && c.x === e.x && !taken.has(e.t)) { pend.push(e); taken.add(e.t); delete choice[e.f]; } }
+    for (const f of Object.keys(choice)) {
+      const c = choice[f];
+      if (c.t === f || taken.has(c.t) || !alive.has(c.t) || (sb.sh || []).includes(c.t) || (sb.no || []).includes(c.t)) continue;
+      pend.push({ f, t: c.t, x: c.x }); taken.add(c.t);
+    }
+    if (JSON.stringify(pend) === JSON.stringify(sb.pend || [])) return;
+    A.st = Object.assign({}, A.st, { sb: Object.assign({}, sb, { pend }) });
+    publish();
+    if (A.screen === "reveal") renderSab();
+  }
+  function hostSabCheck() {
+    if (A.mode !== "host" || !A.st || A.st.ph !== "sab") return;
+    hostSabCollect();
+    if (!sabWaiting().length || Date.now() > (A.st.sbu || 0)) nextRound();
+  }
+  function sabStart(r) {
+    if (A.st.ph === "rev" || A.st.ph === "sab") hostSabCollect();
+    const sb = A.st.sb;
+    if (!sb) return sb;
+    if (!sabOn() || sb.r !== r) return Object.assign({}, sb, { cur: [], ci: r, pend: [] });
+    const alive = new Set(players(true).filter((p) => p.alive !== false && p.u).map((p) => p.u));
+    const cur = (sb.pend || []).filter((e) => alive.has(e.t) && ((sb.tok || {})[e.f] | 0) > 0);
+    const tok = Object.assign({}, sb.tok);
+    for (const e of cur) tok[e.f] = (tok[e.f] | 0) - 1;
+    return Object.assign({}, sb, { tok, cur, ci: r, pend: [] });
+  }
+
+  // ---- pendant la manche : effets subis (A.R.sab)
+  const sabRate = () => (A.R && A.R.sab && A.R.sab.x === "sand" ? SAB_FX.sand.rate : 1);
+  const noHelp = () => !!(A.R && A.R.sab && A.R.sab.x === "help");
+  function triesFor() { const t = A.st.cfg.tries; return t && A.R && A.R.sab && A.R.sab.x === "tries" ? Math.max(1, t - 1) : t; }
+  function sabLeft() { const R = A.R, fx = R && R.sab && SAB_FX[R.sab.x]; if (!fx || !fx.dur) return 0; return Math.max(0, Math.ceil(fx.dur - Math.max(0, Date.now() - (R.t0 || 0)) / 1000)); }
+  const mapVeiled = () => !!(A.R && A.R.sab && A.R.sab.x === "map" && sabLeft() > 0);
+  let sabAnnT = 0;
+  function sabAnnounce() {
+    const R = A.R, e = R && R.sab, el = $("sabAnn");
+    clearTimeout(sabAnnT);
+    if (!e) { el.classList.add("hidden"); return; }
+    const fx = SAB_FX[e.x];
+    el.innerHTML = "<span class='sai'>" + fx.ico + "</span><span class='grow'><b>" + esc(sabNameOf(e.f)) + " " + fx.you + "</b><span>" + fx.ann + "</span></span>";
+    el.classList.remove("hidden");
+    sabAnnT = setTimeout(() => el.classList.add("hidden"), 4500);
+  }
+  function tickSab() {
+    const R = A.R, e = R && R.sab, on = !!(e && A.st && A.st.ph === "play" && A.screen === "game");
+    const pill = $("hSab"), veil = $("mapVeil");
+    if (!on) { pill.classList.add("hidden"); $("game").classList.remove("fogged"); veil.classList.add("hidden"); return; }
+    const fx = SAB_FX[e.x], left = sabLeft();
+    $("game").classList.toggle("fogged", e.x === "fog" && left > 0);
+    const veilOn = e.x === "map" && left > 0 && R.phase === "map";
+    veil.classList.toggle("hidden", !veilOn);
+    if (veilOn) setHTML(veil, fx.ico + "<b>Carte masquée</b><span>" + left + " s</span>");
+    const show = fx.dur ? left > 0 && R.phase !== "done" : R.phase !== "done";
+    pill.classList.toggle("hidden", !show);
+    if (show) { setHTML(pill, fx.ico + (fx.dur ? "<span>" + left + " s</span>" : "")); pill.title = fx.name + " (sabotage de " + sabNameOf(e.f) + ")"; pill.setAttribute("aria-label", pill.title); }
+    if (veilOn) $("bPin").disabled = true; else if (R.phase === "map") $("bPin").disabled = !R.pin;
+  }
+
+  // ---- écran des résultats : récapitulatif, phase de sabotage, encart « Saboter »
+  function revButtons() {
+    const ph = !!(A.st && A.st.ph === "sab");
+    $("bNext").classList.toggle("hidden", ph || !canNext());
+    $("rvWait").classList.toggle("hidden", ph || canNext());
+    $("rvAway").classList.toggle("hidden", ph || isHost() || !canNext());
+  }
+  function renderSab() {
+    const st = A.st;
+    if (!st || A.screen !== "reveal") return;
+    const on = sabOn(), i = st.i, sb = st.sb || {};
+    revButtons();
+    // sabotages de cette manche
+    const cur = on && sb.ci === i ? sb.cur || [] : [];
+    $("sabFeed").classList.toggle("hidden", !cur.length);
+    setHTML($("sabFeed"), cur.length ? "<b class='sfh'>Sabotages de la manche</b>" + cur.map((e) => "<div class='sfl'>" + SAB_FX[e.x].ico + "<span><b>" + esc(sabNameOf(e.f)) + "</b> " + SAB_FX[e.x].verb + " <b>" + esc(sabNameOf(e.t)) + "</b></span></div>").join("") : "");
+    // juste avant la dernière manche
+    const lastNext = on && i + 2 === st.seq.length;
+    $("sabNote").classList.toggle("hidden", !lastNext);
+    setHTML($("sabNote"), lastNext ? BOOM + "Dernière manche : plus de sabotage." : "");
+    // phase de sabotage : compte à rebours et état de chaque détenteur de jeton (cibles gardées secrètes)
+    const ph = st.ph === "sab", left = ph ? Math.max(0, Math.ceil(((st.sbu || 0) - Date.now()) / 1000)) : 0;
+    $("sabPhase").classList.toggle("hidden", !ph);
+    $("sabWait").classList.toggle("hidden", !ph);
+    if (ph) {
+      const frac = Math.max(0, Math.min(1, ((st.sbu || 0) - Date.now()) / (sabLevel().win * 1000)));
+      const wait = new Set(sabWaiting().map((p) => p.u));
+      const rows = sabHolders().map((p) => "<div class='sh'>" + ava(p, 24) + "<b class='grow'>" + esc(p.name) + "</b>" + (wait.has(p.u) ? "<span class='mut'><span class='spin'></span> Choisit…</span>" : "<span class='ok'>" + ICON_CHECK + "Prêt</span>") + "</div>").join("");
+      setHTMLa($("sabPhase"), "<div class='sph'>" + BOOM + "<b class='grow'>Phase de sabotage</b><b class='sec'>" + left + " s</b></div><div class='sbar'><i style='transform:scaleX(" + frac.toFixed(2) + ")'></i></div>" + rows);
+      setHTML($("sabWait"), "Manche " + (i + 2) + " dans " + left + " s");
+    }
+    // encart : j'ai un jeton et la manche suivante peut être sabotée
+    const mine = on && sabCanFor(i + 1) && ((sb.tok || {})[A.uid] | 0) > 0;
+    $("sabCard").classList.toggle("hidden", !mine);
+    if (mine) renderSabCard();
+  }
+  function renderSabCard() {
+    const st = A.st, sb = st.sb, r = sb.r, me = A.uid, cfg = st.cfg;
+    const n = (sb.tok || {})[me] | 0;
+    let html = "<div class='sch'>" + BOOM + "<h2 class='grow'>Saboter</h2><span class='tokn'>" + n + " jeton" + (n > 1 ? "s" : "") + "</span></div>";
+    const c = A.sbc && A.sbc.r === r ? A.sbc : null, acc = (sb.pend || []).find((e) => e.f === me);
+    const doneRow = (txt) => "<div class='sabdone'>" + ICON_CHECK + "<span class='grow'>" + txt + "</span><button type='button' class='btn sm' data-sab-act='undo'>Annuler</button></div>";
+    if (c && !c.p && !acc) {
+      // choix envoyé, pas encore validé par l'hôte ; refusé si la cible vient d'être prise ou protégée
+      const lost = (sb.pend || []).some((e) => e.t === c.t && e.f !== me) || (sb.sh || []).includes(c.t) || (sb.no || []).includes(c.t);
+      if (lost) { A.sbc = null; publish(); toast("Cette cible n'est plus disponible : choisis-en une autre.", 3500); }
+      else { setHTMLa($("sabCard"), html + "<div class='sabdone'><span class='spin'></span><span class='grow'>Envoi du sabotage…</span></div>"); return; }
+    }
+    if (A.sbc && A.sbc.r === r && A.sbc.p) { setHTMLa($("sabCard"), html + doneRow("Tu gardes ton jeton pour une prochaine manche.")); return; }
+    if (A.sbc && A.sbc.r === r && acc) { setHTMLa($("sabCard"), html + doneRow("<b>" + esc(sabNameOf(acc.t)) + "</b> subira " + esc(SAB_FX[acc.x].name.toLowerCase()) + " à la manche " + (r + 1) + ".")); return; }
+    // choix de la cible et de l'effet
+    const all = players(true).filter((p) => p.u).map((p) => ({ p, tot: totalOf(p.r) })).sort((a, b) => b.tot - a.tot);
+    const taken = new Set((sb.pend || []).filter((e) => e.f !== me).map((e) => e.t));
+    const reason = (p) => p.alive === false ? "Absent" : (sb.sh || []).includes(p.u) ? "<svg class='fxi' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/></svg>Bouclier" : (sb.no || []).includes(p.u) ? "Sabotée à cette manche" : taken.has(p.u) ? "Déjà visée" : "";
+    const sel = A.sabSel && A.sabSel.r === r ? A.sabSel : (A.sabSel = { r, t: null, x: "fog" });
+    const fxs = SAB_ORDER.filter((k) => sabFxOk(k, cfg));
+    if (!fxs.includes(sel.x)) sel.x = fxs[0];
+    const cands = all.filter(({ p }) => !p.me);
+    const selC = cands.find((q) => q.p.u === sel.t);
+    if (sel.t && (!selC || reason(selC.p))) sel.t = null;
+    if (!sel.t) { const f = cands.find(({ p }) => !reason(p)); sel.t = f ? f.p.u : null; }
+    const rk = (u) => all.findIndex((q) => q.p.u === u) + 1;
+    html += "<div class='slab'>Cible</div><div class='stl'>" + cands.map(({ p, tot }) => {
+      const why = reason(p), k = rk(p.u);
+      return "<button type='button' class='sabt" + (sel.t === p.u ? " on" : "") + "' data-sab-t='" + esc(p.u) + "'" + (why ? " disabled" : "") + ">" + ava(p, 28)
+        + "<span class='grow'><b>" + esc(p.name) + "</b><span class='mut'>" + k + (k === 1 ? "er" : "e") + " · " + fmt(tot) + "</span></span>"
+        + (why ? "<span class='why'>" + why + "</span>" : k === 1 ? "<span class='lead'>En tête</span>" : "") + "</button>";
+    }).join("") + "</div>";
+    html += "<div class='slab'>Sabotage</div><div class='sfx'>" + fxs.map((k) => "<button type='button' class='sabx" + (sel.x === k ? " on" : "") + "' data-sab-x='" + k + "'>" + SAB_FX[k].ico + "<b>" + SAB_FX[k].name + "</b><span class='mut'>" + SAB_FX[k].sub + "</span></button>").join("") + "</div>";
+    html += "<div class='sact'><button type='button' class='btn' data-sab-act='pass'>Passer</button><button type='button' class='btn pri grow' data-sab-act='go'" + (sel.t ? "" : " disabled") + ">" + (sel.t ? "Saboter " + esc(sabNameOf(sel.t)) : "Aucune cible possible") + "</button></div>";
+    setHTMLa($("sabCard"), html);
+  }
+  function sabAct(el) {
+    const st = A.st;
+    if (!st || !st.sb || !sabCanFor(st.i + 1)) return;
+    const r = st.sb.r;
+    if (!A.sabSel || A.sabSel.r !== r) A.sabSel = { r, t: null, x: "fog" };
+    if (el.dataset.sabT) A.sabSel.t = el.dataset.sabT;
+    else if (el.dataset.sabX) A.sabSel.x = el.dataset.sabX;
+    else if (el.dataset.sabAct === "go" && A.sabSel.t) A.sbc = { r, t: A.sabSel.t, x: A.sabSel.x };
+    else if (el.dataset.sabAct === "pass") A.sbc = { r, p: 1 };
+    else if (el.dataset.sabAct === "undo") A.sbc = null;
+    else return;
+    if (el.dataset.sabAct) { publish(); if (A.mode === "host") { hostSabCollect(); hostSabCheck(); } }
+    renderSab();
   }
 
   // ------------------------------------------------------------------ accueil
@@ -901,6 +1148,7 @@
     const multi = A.mode === "host" || A.mode === "guest", pub = cfg.pub === 1;
     $("pubSetting").classList.toggle("hidden", !(SERVER && multi));
     $("pubBadge").classList.toggle("hidden", !(SERVER && multi));
+    $("sabSetting").classList.toggle("hidden", !multi); // mode Sabotage : à plusieurs seulement
     $("pubBadge").classList.toggle("on", pub);
     setHTML($("pubBadge"), (pub ? LOCK_OPEN + "Public" : LOCK_SHUT + "Privé"));
     const max = Math.max(1, Math.min(15, pool(cfg.pack).length));
@@ -942,7 +1190,7 @@
     if (A.screen === "lobby") renderReady();
     if (A.screen === "game") renderChips();
     // rôle changé pendant les résultats (relève) : « Manche suivante » chez le nouvel hôte seulement
-    if (A.screen === "reveal") { $("bNext").classList.toggle("hidden", !canNext()); $("rvWait").classList.toggle("hidden", canNext()); $("rvAway").classList.toggle("hidden", isHost() || !canNext()); }
+    if (A.screen === "reveal") revButtons();
   }
   // ---- salon à plusieurs : chacun clique sur « Je suis prêt » ; la partie démarre (décompte 3, 2, 1) quand
   // tous les joueurs présents sont prêts (un joueur absent, connexion coupée, ne bloque pas).
@@ -999,7 +1247,7 @@
       return;
     }
     const g = A.matcher.byId[info.game] || { id: info.game, t: gameTitle(info.game), n: [], tok: [] };
-    A.R = { i, sid, info, game: g, errors: 0, phase: "name", pin: null, namePts: 0 };
+    A.R = { i, sid, info, game: g, errors: 0, phase: "name", pin: null, namePts: 0, sab: sabOf(A.uid) };
     if (!A.res[i] || A.res[i][0] < 2) A.res[i] = null;
     maybeCountdown(i);
     A.R.t0 = Date.now() + (cdT ? CD_MS : 0); // départ de la baisse des points (après le décompte 3, 2, 1)
@@ -1022,7 +1270,7 @@
     if (nm && nm.url && !nm.url.startsWith("data:")) { const im2 = new Image(); im2.src = nm.url; }
     // déjà terminé (rechargement) ?
     if (A.res[i] && A.res[i][0] >= 2) { A.R.phase = "done"; showWait("Manche terminée", "En attente des autres joueurs…", fmt(roundPts(A.res[i])) + " pts"); }
-    else showNamePanel();
+    else { showNamePanel(); sabAnnounce(); }
     renderHud(); renderChips();
   }
   function hidePanels() { for (const p of ["pName", "pMap", "pWait"]) $(p).classList.add("hidden"); $("pMap").classList.remove("big"); $("bBig").textContent = "Agrandir"; setMapMini(false); }
@@ -1039,7 +1287,7 @@
     renderTries();
   }
   function renderTries() {
-    const t = A.st.cfg.tries, R = A.R;
+    const t = triesFor(), R = A.R;
     $("tries").innerHTML = t ? Array.from({ length: t }, (_, k) => "<i class='" + (k < R.errors ? "used" : "") + "'></i>").join("") : "<span class='mut small'>essais illimités" + (R.errors ? " · " + R.errors + " erreur" + (R.errors > 1 ? "s" : "") : "") + "</span>";
   }
   // champ du nom : rouge et petit tremblement, puis retour à la couleur normale
@@ -1063,7 +1311,7 @@
     if (ev.k === "vague") { setFb("warn", "Trop vague : tape le titre d'un jeu."); return; }
     if (ev.k === "precision") {
       setFb("warn", "<b>Précise !</b> " + (ev.series ? "Il existe plusieurs jeux <i>" + esc(ev.series) + "</i>." : "« " + esc(text.trim()) + " » ne suffit pas.") + " Donne le titre complet.");
-      if (A.st.cfg.hints && ev.candidates) {
+      if (A.st.cfg.hints && !noHelp() && ev.candidates) {
         $("cands").innerHTML = ev.candidates.map((c) => "<button type='button'>" + esc(c) + "</button>").join("");
         for (const b of $("cands").children) onTap(b, () => submitGuess(b.textContent, true));
       }
@@ -1073,7 +1321,7 @@
     if (ev.k === "wrong") {
       R.errors++;
       $("gInput").value = "";
-      const left = A.st.cfg.tries ? A.st.cfg.tries - R.errors : null;
+      const left = triesFor() ? triesFor() - R.errors : null;
       // pas de message : le champ rougit en tremblant puis redevient jaune (demande du propriétaire) ;
       // « Raté » reste annoncé aux lecteurs d'écran ; les essais restants se voient aux pastilles (renderTries)
       setFb("sr", "Raté");
@@ -1093,14 +1341,14 @@
     $("foundTxt").innerHTML = "✓ <b>" + esc(R.game.t) + "</b>" + (typo ? " <span class='mut'>(faute de frappe acceptée)</span>" : "") + " · +" + fmt(R.namePts) + " — où a été prise cette vue ?";
     $("bPin").disabled = true;
     const m = mapInfo(R.info.game);
-    if (!pick) pick = new MapView($("mapPick"), { onTap: (x, y) => { if (!A.R || A.R.phase !== "map") return; A.R.pin = { x, y }; pick.setPins([{ x, y, color: A.color }]); $("bBig").blur(); $("bPin").disabled = false; } });
+    if (!pick) pick = new MapView($("mapPick"), { onTap: (x, y) => { if (!A.R || A.R.phase !== "map" || mapVeiled()) return; A.R.pin = { x, y }; pick.setPins([{ x, y, color: A.color }]); $("bBig").blur(); $("bPin").disabled = false; } });
     if (!m) { toast("Carte introuvable pour ce jeu"); finishLoc(0); return; }
     requestAnimationFrame(() => { pick.setImage(m.url, m.w, m.h); pick.setPins([]); });
     renderChips(); renderHud();
   }
   function finishLoc(locPts) {
     const R = A.R, p = R.pin || { x: -1, y: -1 };
-    const sec = R.t0 ? Math.max(0, Date.now() - R.t0) / 1000 : 0;
+    const sec = R.t0 ? Math.max(0, Date.now() - R.t0) / 1000 * sabRate() : 0; // sablier saboté : le boost fond plus vite
     const spd = A.st.cfg.speed && R.pin && R.t0 ? speedPoints(sec, locPts, A.st.cfg) : 0;
     R.boostF = A.st.cfg.speed && R.t0 ? speedFactor(sec, A.st.cfg) : 0; // gélule figée à la validation
     A.res[R.i] = [2, R.namePts, locPts, R.errors, Math.round(p.x * 1e4) / 1e4, Math.round(p.y * 1e4) / 1e4, spd];
@@ -1110,7 +1358,7 @@
   }
   function validatePin() {
     const R = A.R;
-    if (!R || R.phase !== "map" || !R.pin) return;
+    if (!R || R.phase !== "map" || !R.pin || mapVeiled()) return;
     const m = mapInfo(R.info.game);
     finishLoc(locPoints(mapDist(R.pin, R.info, m.w, m.h)));
   }
@@ -1183,12 +1431,12 @@
     const on = !!(A.st && A.st.cfg.speed && A.st.ph === "play" && A.screen === "game" && R && R.t0);
     $("hBoost").classList.toggle("hidden", !on);
     if (!on) return;
-    paintBoost(R.phase === "done" ? R.boostF || 0 : speedFactor(Math.max(0, Date.now() - R.t0) / 1000, A.st.cfg));
+    paintBoost(R.phase === "done" ? R.boostF || 0 : speedFactor(Math.max(0, Date.now() - R.t0) / 1000 * sabRate(), A.st.cfg));
   }
   // temps restant : rien n'est réécrit si le texte n'a pas changé (sa largeur fixe est dans style.css, #hTime)
   function setClock(t) { const el = $("hTime"); if (el.textContent !== t) el.textContent = t; }
   function tickTimer() {
-    tickSpeed();
+    tickSpeed(); tickSab();
     if (!A.st || A.st.ph !== "play" || A.screen !== "game") return;
     const dl = A.st.dl;
     if (!dl) { setClock("∞"); $("hTimer").classList.remove("low"); $("hBar").classList.add("hidden"); $("hVig").classList.remove("on"); return; }
@@ -1217,7 +1465,8 @@
       $("hChips").innerHTML = rows.map(({ p, tot }, k) => {
         const x = p.r[i];
         const s = !x ? "…" : x[0] === 1 ? "🗺" : x[0] === 2 ? "<span class='ok'>✓</span>" : "<span class='ko'>✗</span>";
-        return "<div class='bl" + (p.me ? " me" : "") + "' title='" + esc(p.name) + "'><span class='rk'>" + (k + 1) + "</span>" + ava(p, 20) + "<span class='nm'>" + esc(p.name) + "</span><span class='pt'>" + (p.host && p.active !== false ? hc : "") + fmt(tot) + "</span><span class='st'>" + s + "</span></div>";
+        const sx = sabOf(p.u);
+        return "<div class='bl" + (p.me ? " me" : "") + "' title='" + esc(p.name) + "'><span class='rk'>" + (k + 1) + "</span>" + ava(p, 20) + "<span class='nm'>" + esc(p.name) + (sx ? "<span class='sabi' title='" + esc(SAB_FX[sx.x].name) + "'>" + SAB_FX[sx.x].ico + "</span>" : "") + "</span><span class='pt'>" + (p.host && p.active !== false ? hc : "") + fmt(tot) + "</span><span class='st'>" + s + "</span></div>";
       }).join("");
       if (A.R && A.R.phase === "done") {
         const waiting = ps.filter((p) => !(p.r[i] && p.r[i][0] >= 2)).map((p) => p.name);
@@ -1239,9 +1488,7 @@
     $("rvCredit").innerHTML = info && info.credit ? esc(info.credit) + (info.source ? " · <a href='" + esc(info.source) + "' target='_blank' rel='noopener'>source</a>" : "") : "";
     const last = i + 1 >= A.st.seq.length;
     $("bNext").textContent = last ? "Voir le classement" : "Manche suivante";
-    $("bNext").classList.toggle("hidden", !canNext());
-    $("rvWait").classList.toggle("hidden", canNext());
-    $("rvAway").classList.toggle("hidden", isHost() || !canNext());
+    revButtons();
     // signaler une erreur : seulement pour les vrais jeux, sur le site auto-hébergé (le serveur garde les signalements)
     const rid = A.st.seq[i];
     $("bReport").classList.toggle("hidden", !(SERVER && rid && rid.startsWith("r-")));
@@ -1272,8 +1519,8 @@
   }
   // cellule « joueur » des tableaux : avatar, nom raccourci par « … » s'il manque de place (un pseudo long
   // poussait les autres colonnes hors de l'écran), étiquette « toi » toujours visible
-  function whoCell(p) {
-    return "<span class='whoin'>" + ava(p, 24) + "<span class='wn" + (p.me ? " me" : "") + "' title='" + esc(p.name) + "'>" + esc(p.name) + "</span>" + (p.me ? "<span class='tag'>toi</span>" : "") + "</span>";
+  function whoCell(p, extra) {
+    return "<span class='whoin'>" + ava(p, 24) + "<span class='wn" + (p.me ? " me" : "") + "' title='" + esc(p.name) + "'>" + esc(p.name) + "</span>" + (extra || "") + (p.me ? "<span class='tag'>toi</span>" : "") + "</span>";
   }
   function renderRevealTable() {
     if (!A.st) return;
@@ -1284,10 +1531,11 @@
       // nom du jeu : seulement les points obtenus (0 en rouge si le jeu n'a pas été trouvé), sans le détail des erreurs
       const nm = !x ? "—" : x[0] === 3 ? "<span class='ko'>0</span>" : fmt(x[1]);
       const loc = !x || x[0] !== 2 ? "—" : fmt(x[2]);
-      return "<tr><td class='who'>" + whoCell(p) + "</td><td class='n'>" + nm + "</td><td class='n'>" + loc + "</td><td class='n'><b>" + fmt(roundPts(x)) + "</b>" + (x && x[6] ? "<span class='bst' title='Boost de rapidité'>" + BOLT + fmt(x[6]) + "</span>" : "") + "</td><td class='n mut'>" + fmt(tot) + "</td></tr>";
+      const sx = sabOf(p.u);
+      return "<tr><td class='who'>" + whoCell(p, sx ? "<span class='sabi' title='" + esc(SAB_FX[sx.x].name) + "'>" + SAB_FX[sx.x].ico + "</span>" : "") + "</td><td class='n'>" + nm + "</td><td class='n'>" + loc + "</td><td class='n'><b>" + fmt(roundPts(x)) + "</b>" + (x && x[6] ? "<span class='bst' title='Boost de rapidité'>" + BOLT + fmt(x[6]) + "</span>" : "") + "</td><td class='n mut'>" + fmt(tot) + "</td></tr>";
     }).join("");
     setHTML($("rvTable"), "<tr><th>Joueur</th><th class='n' title='Points pour le nom du jeu'>Jeu</th><th class='n'>Position</th><th class='n'>Manche</th><th class='n'>Total</th></tr>" + rows);
-    if (A.screen === "reveal") renderRevealPins();
+    if (A.screen === "reveal") { renderRevealPins(); renderSab(); }
   }
 
   // ------------------------------------------------------------------ signalement d'une erreur
@@ -1719,8 +1967,23 @@
       seg.addEventListener("click", (e) => { if (Date.now() - tDone < 800) return; pickSeg(e.target.closest("button")); });
     }
 
+    {
+      const card = $("sabCard"), tgt = (e) => { const b = e.target.closest && e.target.closest("button"); return b && card.contains(b) && !b.disabled ? b : null; };
+      let tt = null, tDone = 0;
+      card.addEventListener("touchstart", (e) => { const b = e.touches.length === 1 && tgt(e); tt = b ? { b, x: e.touches[0].screenX, y: e.touches[0].screenY } : null; }, { passive: true });
+      card.addEventListener("touchmove", (e) => { if (tt && Math.hypot(e.touches[0].screenX - tt.x, e.touches[0].screenY - tt.y) > 10) tt = null; }, { passive: true });
+      card.addEventListener("touchcancel", () => { tt = null; });
+      card.addEventListener("touchend", (e) => {
+        const t = tt; tt = null; if (!t) return;
+        const q = e.changedTouches[0];
+        if (!q || Math.hypot(q.screenX - t.x, q.screenY - t.y) > 10) return;
+        if (e.cancelable) e.preventDefault();
+        tDone = Date.now(); sabAct(t.b);
+      }, { passive: false });
+      card.addEventListener("click", (e) => { if (Date.now() - tDone < 800) return; const b = tgt(e); if (b) sabAct(b); });
+    }
     $("fGuess").addEventListener("submit", (e) => { e.preventDefault(); submitGuess($("gInput").value); });
-    attachSuggest($("gInput"), $("sugg"), (t) => { $("gInput").value = t; submitGuess(t, true); }, () => (A.st && A.st.cfg.hints ? (t) => true : null));
+    attachSuggest($("gInput"), $("sugg"), (t) => { $("gInput").value = t; submitGuess(t, true); }, () => (A.st && A.st.cfg.hints && !noHelp() ? (t) => true : null));
     $("bSkip").onclick = async () => { if (await confirmBox("Passer cette manche ?", "Passer")) failName("Manche passée"); };
     $("bPin").onclick = validatePin;
     $("bMini").onclick = () => setMapMini(!$("pMap").classList.contains("mini"));
@@ -1754,7 +2017,7 @@
     });
     $("eSave").onclick = saveScene;
 
-    setInterval(() => { hostCheck(); tickTimer(); }, 250);
+    setInterval(() => { hostCheck(); hostSabCheck(); tickTimer(); if (A.screen === "reveal" && A.st && A.st.ph === "sab") renderSab(); }, 250);
     setInterval(() => { if (A.nroom) { A.hb = ((A.hb || 0) + 1) % 1e6; publish(); } }, HB_MS);
     setInterval(() => { if (A.nroom) { checkHost(); if (A.mode === "host") { hostRecordGone(); hostNextRequests(); } renderPlayers(); } }, 1000);
     // retour sur la page (téléphone) : signal de vie immédiat pour ne pas passer pour absent
@@ -1770,6 +2033,6 @@
   }
 
   // accès pour les tests automatisés
-  window.QJ = { A, speedFactor, speedPoints, players: (s) => players(s), randomPseudo, namePoints, locPoints, mapDist, buildSeq, submitGuess: (t, exact) => submitGuess(t, exact), startSolo, hostStart, validatePin, get pano() { return pano; } };
+  window.QJ = { A, speedFactor, speedPoints, players: (s) => players(s), randomPseudo, namePoints, locPoints, mapDist, buildSeq, submitGuess: (t, exact) => submitGuess(t, exact), startSolo, hostStart, validatePin, hostNext: () => hostNext(), SAB_FX, SAB_LEVELS, get pano() { return pano; } };
   wire();
 })();

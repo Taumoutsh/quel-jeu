@@ -24,7 +24,14 @@ Un **autre jeu précis** (« GTA 4 » au lieu de GTA V) compte comme une erreur.
 Les chiffres romains et arabes sont équivalents (GTA V = GTA 5), les accents, la ponctuation et les petites fautes de frappe sont tolérés.
 Avec les suggestions activées, une liste de choix s'affiche quand il faut préciser. Un titre choisi dans cette liste, ou dans les suggestions, compte tel quel : juste, ou raté si c'est un autre jeu.
 
-**Réglages** : nombre de manches (1 à 15), temps par manche (1, 2, 3 ou 5 min, ou illimité), nombre d'essais pour le nom (1, 3, 5 ou illimité), suggestions oui/non, boost de rapidité oui/non, visibilité du salon public/privé (à plusieurs, site auto-hébergé), images (pack démo, ma bibliothèque, mélange).
+**Réglages** : nombre de manches (1 à 15), temps par manche (1, 2, 3 ou 5 min, ou illimité), nombre d'essais pour le nom (1, 3, 5 ou illimité), suggestions oui/non, boost de rapidité oui/non, sabotages non/parfois/souvent (à plusieurs), visibilité du salon public/privé (à plusieurs, site auto-hébergé), images (pack démo, ma bibliothèque, mélange).
+
+**Mode Sabotage** (à plusieurs, réglage « Sabotages », « Non » par défaut) : personne ne perd de points, on gêne un adversaire pendant sa manche suivante.
+- **Jetons** : à la fin d'une manche, la moitié basse du classement (au moins le dernier, ex æquo compris) reçoit un jeton ; un seul gardé à la fois. « Parfois » : une manche sur deux ; « Souvent » : à chaque manche. Pas de jeton juste avant la dernière manche, qui ne se sabote pas.
+- **Choix** : sur l'écran des résultats, encart « Saboter » : une cible et un sabotage, ou « Passer » (le jeton est gardé) ; « Annuler » tant que la manche suivante n'a pas commencé. Quand l'hôte lance la suite, une phase de sabotage de 15 s s'ouvre si un détenteur de jeton n'a pas encore choisi ; la manche part dès que tous ont choisi ou passé, ou à la fin du temps (l'hôte ne peut pas la sauter).
+- **Sabotages** : Brouillard (image floue 10 s), Carte cachée (carte masquée 15 s), Sablier (le boost fond deux fois plus vite), Un essai de moins (avec 3 ou 5 essais), Sans aide (pas de suggestions, si elles sont activées).
+- **Protections** : un seul sabotage par cible et par manche (le premier choisi) ; pas deux manches de suite ; bouclier pour la manche suivante à qui trouve le jeu du premier coup.
+- La cible voit l'annonce « … t'a brouillé ! » au début de la manche et une gélule rouge pendant l'effet ; les résultats récapitulent les sabotages de la manche.
 
 ## Multijoueur
 

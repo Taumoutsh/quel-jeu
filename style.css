@@ -498,3 +498,69 @@ svg.lock.big { width: 21px; height: 21px; color: var(--sea); }
   .pjoin .pji { display: block; }
   .pjoin .pjl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* ---- mode Sabotage (réglage « Sabotages », à plusieurs) : logo en explosion, encart « Saboter » et phase de
+   sabotage sur l'écran des résultats, annonce et effets chez la cible pendant la manche */
+svg.boom { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; flex: none; }
+svg.boom .core { fill: currentColor; stroke: none; }
+svg.fxi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.sablab { display: inline-flex; align-items: center; gap: 6px; }
+.sablab .boom { color: var(--acc); }
+.sabcard { border-color: var(--acc-ring); display: flex; flex-direction: column; gap: 12px; }
+.sabcard .sch { display: flex; align-items: center; gap: 10px; color: var(--acc); }
+.sabcard .sch .boom { width: 24px; height: 24px; }
+.sabcard .sch h2 { margin: 0; color: var(--txt); }
+.sabcard .tokn { font-family: var(--fd); font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--acc-soft); color: var(--acc); }
+.sabcard .slab { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--mut); margin-bottom: -4px; }
+.stl { display: flex; flex-direction: column; gap: 6px; }
+.sabt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 12px; border-radius: 12px; background: var(--well); border: 1px solid var(--line-soft); text-align: left; cursor: pointer; }
+.sabt > .grow { display: flex; flex-direction: column; min-width: 0; }
+.sabt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sabt .mut { font-size: 12px; }
+.sabt.on { background: var(--acc-soft); border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc) inset; }
+.sabt:disabled { opacity: .55; cursor: not-allowed; }
+.sabt .why { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--mut); flex: none; }
+.sabt .why svg { width: 14px; height: 14px; color: var(--sea); }
+.sabt .lead { flex: none; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--acc-soft); color: var(--acc); }
+.sfx { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sabx { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 84px; padding: 10px 12px; border-radius: 12px; background: var(--well); border: 1px solid var(--line-soft); text-align: left; cursor: pointer; }
+.sabx svg { width: 22px; height: 22px; }
+.sabx .mut { font-size: 12px; }
+.sabx.on { background: var(--acc-soft); border-color: var(--acc); color: var(--acc); box-shadow: 0 0 0 1px var(--acc) inset; }
+.sabx.on .mut { color: var(--acc); }
+.sact { display: flex; gap: 8px; }
+.sact .btn { min-height: 52px; }
+.sabdone { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--good-soft); border: 1px solid rgba(111, 214, 155, .4); font-size: 14px; line-height: 1.4; }
+.sabdone > svg { color: var(--good); width: 22px; height: 22px; }
+.sabphase { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: rgba(244, 183, 64, .08); border: 1px solid var(--acc-ring); }
+.sabphase .sph { display: flex; align-items: center; gap: 10px; color: var(--acc); }
+.sabphase .sph .boom { width: 22px; height: 22px; }
+.sabphase .sph b.grow { color: var(--txt); font-family: var(--fd); text-transform: uppercase; letter-spacing: .4px; }
+.sabphase .sec { font-family: var(--fd); font-size: 20px; font-variant-numeric: tabular-nums; }
+.sabphase .sbar { height: 6px; border-radius: 999px; background: var(--well); overflow: hidden; }
+.sabphase .sbar i { display: block; height: 100%; background: var(--acc); transform-origin: left; transition: transform .25s linear; }
+.sabphase .sh { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.sabphase .ok { color: var(--good); display: inline-flex; align-items: center; gap: 4px; }
+.sabphase .ok svg { width: 16px; height: 16px; }
+.sabfeed { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: rgba(255, 123, 114, .08); border: 1px solid rgba(255, 123, 114, .4); font-size: 14px; }
+.sabfeed .sfh { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--bad-txt); }
+.sabfeed .sfl { display: flex; align-items: center; gap: 10px; }
+.sabfeed .sfl svg { color: var(--bad-txt); width: 20px; height: 20px; }
+.sabnote { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 13px; color: var(--mut); }
+.sabwait { min-height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--line); background: var(--panel3); color: var(--mut); font-family: var(--fd); font-size: 16px; text-transform: uppercase; letter-spacing: .5px; }
+.sabi { display: inline-flex; vertical-align: -3px; margin-left: 5px; color: var(--bad); }
+.sabi svg { width: 15px; height: 15px; }
+/* en jeu, chez la cible */
+#pano { transition: filter 1.2s ease; }
+#game.fogged #pano { filter: blur(18px); }
+.pill.sabp { position: absolute; left: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 80px); z-index: 1; border-color: rgba(255, 123, 114, .6); background: rgba(255, 123, 114, .18); color: var(--bad-txt); padding: 5px 10px; font-size: 14px; }
+.sabann { position: absolute; left: 16px; right: 16px; top: calc(max(10px, env(safe-area-inset-top)) + 54px); z-index: 3; max-width: 440px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: var(--glass-strong); border: 1px solid rgba(255, 123, 114, .55); box-shadow: var(--shadow); animation: sabIn .35s ease-out; }
+.sabann .sai svg { width: 30px; height: 30px; color: var(--bad-txt); }
+.sabann b { display: block; font-size: 16px; }
+.sabann .grow > span { font-size: 13px; color: var(--bad-txt); }
+@keyframes sabIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sabann { animation: none; } #pano { transition: none; } }
+.mapveil { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(10, 17, 25, .94); color: var(--bad-txt); font-family: var(--fd); }
+.mapveil svg { width: 34px; height: 34px; }
+.mapveil span { font-size: 22px; }
+.sabphase .spin, .sabdone .spin { width: 14px; height: 14px; border-width: 2px; vertical-align: -2px; }

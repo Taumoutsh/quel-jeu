@@ -428,7 +428,7 @@ function publicRooms(u) {
       code: codeOfRoom(name), n: String(h.n || "?").slice(0, 16), a: typeof h.a === "string" ? h.a.slice(0, 40) : null,
       c: /^#[0-9a-f]{6}$/i.test(h.c || "") ? h.c : null, players: ids.size,
       rounds: st.ph === "lobby" ? (st.cfg.rounds | 0) : n, time: st.cfg.time | 0,
-      ph: ["lobby", "play", "rev", "end"].includes(st.ph) ? st.ph : "lobby", i: (st.i | 0) + 1,
+      ph: st.ph === "sab" ? "rev" : ["lobby", "play", "rev", "end"].includes(st.ph) ? st.ph : "lobby", i: (st.i | 0) + 1,
       mine: !!(u && h.u === u), since: Math.min(...[...room.values()].map((p) => p.since || Date.now())),
     });
   }
@@ -440,11 +440,12 @@ function publicRooms(u) {
 
 // ---- présences validées : le serveur ne relaie que les champs que la page publie, aux valeurs bornées (un client
 // trafiqué ne peut ni gonfler un score, ni envoyer n'importe quoi aux autres joueurs). Champs de la page (publish) :
-// v u n c a h g r hb j vh rd nx st ; st : gen ph cfg seq i dl t0 term gone ; cfg : rounds time tries hints speed pack pub.
+// v u n c a h g r hb j vh rd nx sb st ; st : gen ph cfg seq i dl t0 term gone sb sbu ; cfg : rounds time tries hints speed pack pub sab.
 const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
 const int = (v, lo, hi, d) => Math.round(num(v, lo, hi, d));
 const txt = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max) : undefined);
-const HEX_RE = /^#[0-9a-f]{6}$/i, PHASES = ["lobby", "play", "rev", "end"];
+const HEX_RE = /^#[0-9a-f]{6}$/i, PHASES = ["lobby", "play", "rev", "sab", "end"];
+const SAB_FX = ["fog", "map", "sand", "tries", "help"]; // effets du mode Sabotage (app.js, SAB_FX)
 // réponses d'un joueur, une par manche : [état, points du nom, points de position, erreurs, x, y, boost]
 function cleanR(r) {
   if (!Array.isArray(r)) return [];
@@ -464,6 +465,7 @@ function cleanCfg(c) {
   if ("hints" in c) o.hints = int(c.hints, 0, 1, 1);
   if ("speed" in c) o.speed = int(c.speed, 0, 1, 1);
   if ("pub" in c) o.pub = int(c.pub, 0, 1, 0);
+  if ("sab" in c) o.sab = int(c.sab, 0, 2, 0);
   if ("pack" in c) o.pack = txt(c.pack, 8) || "real";
   return o;
 }
@@ -478,7 +480,24 @@ function cleanSt(st) {
   if (Array.isArray(st.gone)) o.gone = st.gone.slice(0, 32).filter((g) => g && typeof g === "object").map((g) => ({
     peer: txt(g.peer, 24) || "", u: UID_RE.test(g.u || "") ? g.u : "", name: txt(g.name, 16) || "?", color: HEX_RE.test(g.color || "") ? g.color : "#8b9fb1",
     avatar: txt(g.avatar, 60) || null, r: cleanR(g.r), j: int(g.j, 0, 15, 0), left: int(g.left, -1, 15, -1) }));
+  if (st.sb && typeof st.sb === "object") o.sb = cleanSb(st.sb);
+  if ("sbu" in st) o.sbu = num(st.sbu, 0, 1e14, 0);
   return o;
+}
+// mode Sabotage (tenu par l'hôte) : jetons par joueur, choix en attente, sabotages de la manche, boucliers…
+const uidList = (a) => (Array.isArray(a) ? a.filter((u) => UID_RE.test(u || "")).slice(0, 32) : []);
+const sabList = (a) => (Array.isArray(a) ? a.filter((e) => e && UID_RE.test(e.f || "") && UID_RE.test(e.t || "") && SAB_FX.includes(e.x)).slice(0, 32).map((e) => ({ f: e.f, t: e.t, x: e.x })) : []);
+function cleanSb(sb) {
+  const tok = {};
+  if (sb.tok && typeof sb.tok === "object") for (const [u, n] of Object.entries(sb.tok).slice(0, 32)) if (UID_RE.test(u)) tok[u] = int(n, 0, 9, 0);
+  return { tok, pend: sabList(sb.pend), cur: sabList(sb.cur), sh: uidList(sb.sh), no: uidList(sb.no), ci: int(sb.ci, -1, 15, -1), aw: int(sb.aw, -1, 15, -1), r: int(sb.r, -1, 15, -1) };
+}
+// choix d'un joueur pour la manche r : une cible et un effet, ou « passer »
+function cleanSbChoice(c) {
+  if (!c || typeof c !== "object") return null;
+  const r = int(c.r, -1, 15, -1);
+  if (c.p) return { r, p: 1 };
+  return UID_RE.test(c.t || "") && SAB_FX.includes(c.x) ? { r, t: c.t, x: c.x } : null;
 }
 function cleanPresence(b) {
   const o = {};
@@ -495,6 +514,7 @@ function cleanPresence(b) {
   if ("vh" in b) o.vh = b.vh === 1 ? 1 : 0;
   if ("rd" in b) o.rd = typeof b.rd === "string" ? txt(b.rd, 24) : 0;
   if ("nx" in b) o.nx = int(b.nx, -1, 15, -1);
+  if ("sb" in b) o.sb = cleanSbChoice(b.sb);
   if ("st" in b) o.st = cleanSt(b.st);
   return o;
 }

@@ -77,6 +77,7 @@
         <li><b>Devine le jeu.</b> Trop vague (« Zelda », « GTA ») ? On te demande de préciser, sans pénalité.</li>
         <li><b>Place ton repère</b> sur la carte du jeu.</li>
         <li>Jusqu'à <b>1 000</b> points pour le nom (−200 par erreur) et <b>1 000</b> pour la position, plus un boost jusqu'à <b>+500</b> si tu réponds vite (jauge <svg class="bolt inl" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.5 4.8 13.4h6l-1.4 8.1 8.8-11.3h-6.1z"/></svg>).</li>
+        <li>À plusieurs, avec les <b>Sabotages</b> : les derniers du classement reçoivent un jeton pour gêner un adversaire à la manche suivante.</li>
       </ol>
     </div>
 
@@ -112,6 +113,10 @@
         <div id="pubSetting" class="hidden">
           <div class="lab"><span>Visibilité du salon</span></div>
           <div class="seg seg-ico" data-k="pub"><button data-v="1"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 7.7-1.6"/></svg>Public</button><button data-v="0"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Privé</button></div>
+        </div>
+        <div id="sabSetting" class="hidden">
+          <div class="lab"><span class="sablab"><svg class="boom" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 14.1 6.2 16.6 4 15.8 7.8 21.4 6.6 17.9 10.9 20.6 12 17.3 13.1 20.8 17.1 16.1 16.8 16.5 19.8 13.7 17.2 12 22.6 10 17.7 7.6 19.6 8.2 16.2 3 17.2 6.2 13.1 2.6 12 6.5 10.8 3.3 7 8 7.3 7.5 4.3 10.3 6.8Z"/><circle class="core" cx="12" cy="12" r="2.6"/></svg>Sabotages</span></div>
+          <div class="seg" data-k="sab"><button data-v="0">Non</button><button data-v="1">Parfois</button><button data-v="2">Souvent</button></div>
         </div>
         <div>
           <div class="lab"><span>Nombre de manches</span></div>
@@ -161,6 +166,8 @@
   </div>
   <div class="pill boostp hidden" id="hBoost" title="Boost de rapidité : réponds vite pour le garder (jusqu'à +500, selon la justesse du repère)" role="img" aria-label="Boost de rapidité"><small>Boost</small><svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.5 4.8 13.4h6l-1.4 8.1 8.8-11.3h-6.1z"/></svg><svg class="bring" aria-hidden="true"><path class="bt"/><path class="bb"/></svg></div>
   <div class="v360 hidden" id="h360" title="Vue à 360° : fais glisser pour regarder tout autour" role="img" aria-label="Vue à 360°"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M15.5 6.2 18 8.2l-2.9.9"/></svg>360°</div>
+  <div class="pill sabp hidden" id="hSab" role="img"></div>
+  <div class="sabann hidden" id="sabAnn" role="status" aria-live="assertive"></div>
   <div class="board hidden" id="hChips"></div>
   <div class="dock">
     <!-- étape 1 : le nom -->
@@ -178,7 +185,7 @@
     <!-- étape 2 : la carte -->
     <div class="panel hidden" id="pMap">
       <div class="found" id="foundTxt"></div>
-      <div class="mapwrap"><div id="mapPick" class="mapview"></div></div>
+      <div class="mapwrap"><div id="mapPick" class="mapview"></div><div class="mapveil hidden" id="mapVeil"></div></div>
       <div class="mapbar">
         <button class="btn icon" id="bMini" type="button" title="Réduire la carte pour voir l'image" aria-label="Réduire la carte pour voir l'image" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 l6 6 l6 -6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="btn sm caps" id="bBig">Agrandir</button>
@@ -201,9 +208,14 @@
   <div class="wrap wide">
     <div class="row"><div class="answer grow" id="rvAnswer"></div><div class="pill" id="rvRound"></div></div>
     <div class="row rv-meta"><p class="mut small credit grow" id="rvCredit"></p><button class="btn sm ghost hidden" id="bReport" type="button">Signaler une erreur</button></div>
+    <div class="sabphase hidden" id="sabPhase" role="timer"></div>
+    <div class="sabfeed hidden" id="sabFeed"></div>
+    <section class="card sabcard hidden" id="sabCard" aria-label="Saboter"></section>
     <div class="reveal-map"><div id="rvMap" class="mapview"></div></div>
     <div class="card"><table class="sc" id="rvTable"></table></div>
+    <p class="sabnote hidden" id="sabNote"></p>
     <button class="btn pri block" id="bNext">Manche suivante</button>
+    <div class="sabwait hidden" id="sabWait"></div>
     <p class="mut small hidden" id="rvWait" style="text-align:center"><span class="spin" style="vertical-align:middle"></span>&nbsp; L'hôte va lancer la suite…</p>
     <p class="mut small hidden" id="rvAway" style="text-align:center">L'hôte n'est plus sur la page : tout le monde peut lancer la suite.</p>
   </div>
