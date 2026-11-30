@@ -484,13 +484,11 @@ function cleanSt(st) {
   if ("sbu" in st) o.sbu = num(st.sbu, 0, 1e14, 0);
   return o;
 }
-// mode Sabotage (tenu par l'hôte) : jetons par joueur, choix en attente, sabotages de la manche, boucliers…
+// mode Sabotage (tenu par l'hôte) : saboteurs de la manche suivante, choix en attente, sabotages de la manche, boucliers…
 const uidList = (a) => (Array.isArray(a) ? a.filter((u) => UID_RE.test(u || "")).slice(0, 32) : []);
 const sabList = (a) => (Array.isArray(a) ? a.filter((e) => e && UID_RE.test(e.f || "") && UID_RE.test(e.t || "") && SAB_FX.includes(e.x)).slice(0, 32).map((e) => ({ f: e.f, t: e.t, x: e.x })) : []);
 function cleanSb(sb) {
-  const tok = {};
-  if (sb.tok && typeof sb.tok === "object") for (const [u, n] of Object.entries(sb.tok).slice(0, 32)) if (UID_RE.test(u)) tok[u] = int(n, 0, 9, 0);
-  return { tok, pend: sabList(sb.pend), cur: sabList(sb.cur), sh: uidList(sb.sh), no: uidList(sb.no), ci: int(sb.ci, -1, 15, -1), aw: int(sb.aw, -1, 15, -1), r: int(sb.r, -1, 15, -1) };
+  return { can: uidList(sb.can), pend: sabList(sb.pend), cur: sabList(sb.cur), sh: uidList(sb.sh), no: uidList(sb.no), ci: int(sb.ci, -1, 15, -1), aw: int(sb.aw, -1, 15, -1), r: int(sb.r, -1, 15, -1) };
 }
 // choix d'un joueur pour la manche r : une cible et un effet, ou « passer »
 function cleanSbChoice(c) {

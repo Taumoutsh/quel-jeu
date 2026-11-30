@@ -1,4 +1,4 @@
-// Mode Sabotage (réglage « Sabotages », v1.9.0) à 3 joueurs sur le serveur : jetons au dernier, bouclier pour un jeu
+// Mode Sabotage (réglage « Sabotages », v1.9.0) à 3 joueurs sur le serveur : droit de saboter pour le dernier, bouclier pour un jeu
 // trouvé du premier coup, encart « Saboter », phase de sabotage que l'hôte ne peut pas sauter (la manche part dès que
 // tout le monde a choisi, ou à la fin du temps), effet chez la cible (brouillard), récapitulatif, pas de sabotage à la
 // dernière manche. Depuis la racine du dépôt : node tests/e2e_sabotage.js [dossier des captures]
@@ -35,15 +35,15 @@ const bad = async (p) => { for (let k = 0; k < 3; k++) { await p.evaluate("QJ.su
     await wait(800);
     const st1 = await H.evaluate("QJ.A.st.sb");
     const u = {}; for (const [k, P] of [["H", H], ["G1", G1], ["G2", G2]]) u[k] = await P.evaluate("QJ.A.uid");
-    check(st1 && st1.tok[u.G2] === 1 && !st1.tok[u.H] && !st1.tok[u.G1], "jeton pour le dernier seulement (" + JSON.stringify(st1 && st1.tok) + ")");
+    check(st1 && JSON.stringify(st1.can) === JSON.stringify([u.G2]) && !("tok" in st1), "droit de saboter pour le dernier seulement, sans jeton (" + JSON.stringify(st1 && st1.can) + ")");
     check(st1.sh.includes(u.H) && !st1.sh.includes(u.G1), "bouclier pour le jeu trouvé du premier coup");
-    check(await G2.isVisible("#sabCard") && !(await H.isVisible("#sabCard")) && !(await G1.isVisible("#sabCard")), "encart « Saboter » chez le détenteur du jeton seulement");
+    check(await G2.isVisible("#sabCard") && !(await H.isVisible("#sabCard")) && !(await G1.isVisible("#sabCard")), "encart « Saboter » chez le dernier seulement");
     if (shot) { await G2.evaluate("document.getElementById('sabCard').scrollIntoView()"); await G2.screenshot({ path: shot + "/sab-encart.png", fullPage: false }); }
     const diffs = await G2.evaluate(() => new Promise((res) => { const el = document.getElementById("sabCard"); const seen = [el.innerHTML]; const mo = new MutationObserver(() => seen.push(el.innerHTML)); mo.observe(el, { childList: true, subtree: true, characterData: true }); setTimeout(() => { mo.disconnect(); res(seen); }, 3000); }));
     check(diffs.length === 1, "encart stable (pas reconstruit sous le doigt à chaque signal de vie) : " + (diffs.length - 1) + " fois en 3 s");
     const hostBtn = await G2.$("#sabCard button[data-sab-t='" + u.H + "']");
     check(hostBtn && await hostBtn.isDisabled() && /Bouclier/.test(await hostBtn.innerText()), "l'hôte protégé par son bouclier n'est pas ciblable");
-    // l'hôte lance la suite : phase de sabotage, pas de manche suivante tant que le jeton n'est pas joué
+    // l'hôte lance la suite : phase de sabotage, pas de manche suivante tant que le dernier n'a pas choisi
     await H.click("#bNext"); await wait(700);
     check((await H.evaluate("QJ.A.st.ph")) === "sab" && await H.isVisible("#sabWait") && !(await H.isVisible("#bNext")), "phase de sabotage : « Manche 2 dans … s », l'hôte ne peut pas passer");
     check(/Choisit/.test(await G1.innerText("#sabPhase")), "les autres voient le détenteur qui choisit");
@@ -61,13 +61,13 @@ const bad = async (p) => { for (let k = 0; k < 3; k++) { await p.evaluate("QJ.su
     // tout le monde a choisi : la manche 2 part avant la fin des 15 s
     const t0 = Date.now();
     await G1.waitForFunction("QJ.A.R && QJ.A.R.i === 1 && QJ.A.screen === 'game'", null, { timeout: 8000 });
-    check(Date.now() - t0 < 5000, "manche 2 lancée dès que le jeton est joué (" + (Date.now() - t0) + " ms)");
+    check(Date.now() - t0 < 5000, "manche 2 lancée dès que le sabotage est choisi (" + (Date.now() - t0) + " ms)");
     await wait(600);
     check((await G1.evaluate("QJ.A.R.sab && QJ.A.R.sab.x")) === "fog" && await G1.evaluate("document.getElementById('game').classList.contains('fogged')"), "la cible a l'image floue");
     check(/Dernier t'a brouillé/.test(await G1.innerText("#sabAnn")), "annonce « Dernier t'a brouillé ! » chez la cible");
     if (shot) await G1.screenshot({ path: shot + "/sab-annonce.png" });
     check(!(await H.evaluate("document.getElementById('game').classList.contains('fogged')")), "les autres voient l'image nette");
-    check((await H.evaluate("QJ.A.st.sb.tok['" + u.G2 + "']")) === 0, "jeton dépensé");
+    check((await H.evaluate("QJ.A.st.sb.can.length")) === 0, "droit de saboter éteint au départ de la manche (rien n'est gardé)");
     check(!!(await H.$("#hChips .sabi")), "icône du sabotage à côté de la cible dans le classement de la manche");
     await wait(10500);
     check(!(await G1.evaluate("document.getElementById('game').classList.contains('fogged')")), "image redevenue nette au bout de 10 s");
@@ -80,15 +80,15 @@ const bad = async (p) => { for (let k = 0; k < 3; k++) { await p.evaluate("QJ.su
     const st2 = await H.evaluate("QJ.A.st.sb");
     check(st2.no.includes(u.G1), "la cible de cette manche est protégée à la suivante");
     // personne à viser (l'hôte a un bouclier, Moyen est protégé) : le détenteur passe tout seul
-    check((st2.tok[u.G2] | 0) > 0 && st2.sh.includes(u.H), "jeton pour Dernier, bouclier pour l'hôte");
+    check(JSON.stringify(st2.can) === JSON.stringify([u.G2]) && st2.sh.includes(u.H), "droit recalculé sur le classement du moment (Dernier), bouclier pour l'hôte");
     check(/Personne ne peut être visé/.test(await G2.innerText("#sabCard")) && !(await G2.$("#sabCard button[data-sab-act='go']")), "sans cible possible : message, rien à choisir");
     check((await H.evaluate("QJ.A.st.ph")) === "rev" && (await H.evaluate("(()=>{const g=document.getElementById('bNext');return !g.classList.contains('hidden')})()")), "sans cible possible : pas d'attente, « Manche suivante » disponible");
     // on retire le bouclier de l'hôte (état de l'hôte, publié) pour tester le reste de la phase
     await H.evaluate("QJ.A.st = Object.assign({}, QJ.A.st, { sb: Object.assign({}, QJ.A.st.sb, { sh: [] }) }); QJ.publish()"); await wait(900);
-    const holder = [[H, u.H], [G1, u.G1], [G2, u.G2]].find(([, id]) => (st2.tok[id] | 0) > 0);
+    const holder = [[H, u.H], [G1, u.G1], [G2, u.G2]].find(([, id]) => st2.can.includes(id));
     if (holder) {
       await holder[0].click("#sabCard button[data-sab-act='pass']"); await wait(400);
-      check(/gardes ton jeton/.test(await holder[0].innerText("#sabCard")), "« Passer » : le jeton est gardé");
+      check(/ne sabotes personne/.test(await holder[0].innerText("#sabCard")), "« Passer » : personne n'est saboté");
       await holder[0].click("#sabCard button[data-sab-act='undo']"); await wait(900);
       check(!!(await holder[0].$("#sabCard button[data-sab-act='go']")), "« Annuler » : retour au choix");
     }
@@ -100,7 +100,7 @@ const bad = async (p) => { for (let k = 0; k < 3; k++) { await p.evaluate("QJ.su
     check(/linear/.test(await H.evaluate("document.querySelector('#sabPhase .sbar i').style.transition")), "phase : barre en une seule transition linéaire");
     await H.waitForFunction("QJ.A.st.ph === 'play' && QJ.A.st.i === 2", null, { timeout: 20000 });
     check(true, "sans choix, la manche 3 part à la fin du temps");
-    // manche 3 (avant-dernière) : plus de jetons ni de phase, mention « Dernière manche »
+    // manche 3 (avant-dernière) : plus de saboteurs ni de phase, mention « Dernière manche »
     for (const P of [H, G1, G2]) await P.waitForFunction("QJ.A.R && QJ.A.R.i === 2 && QJ.A.R.phase === 'name'", null, { timeout: 15000 });
     await wait(400);
     await good(H); await good(G1); await bad(G2);

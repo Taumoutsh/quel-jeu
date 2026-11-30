@@ -640,17 +640,18 @@
 
   // ------------------------------------------------------------------ mode Sabotage (à plusieurs)
   // Réglage du salon cfg.sab : 0 = Non, 1 = Parfois, 2 = Souvent. Tout le dosage est ici (SAB_LEVELS) :
-  //   every : jetons distribués toutes les « every » manches ; share : part du bas du classement qui en reçoit un
-  //   (au moins le dernier, ex æquo compris) ; keep : jetons gardés au plus ; win : durée de la phase de sabotage (s).
+  //   every : droit de saboter ouvert toutes les « every » manches ; share : part du bas du classement qui l'a
+  //   (au moins le dernier, ex æquo compris) ; win : durée de la phase de sabotage (s). Pas de jeton gardé : le droit
+  //   vaut pour la manche suivante seulement, et revient aux derniers du classement du moment.
   // Forces des effets : SAB_FX (dur : durée en secondes ; rate : vitesse du sablier).
   // Déroulé, tenu par l'hôte dans st.sb : à la fin d'une manche (goReveal → sabAward), boucliers (jeu trouvé du
-  // premier coup) et jetons ; chacun choisit sa cible et son effet (présence sb = { r, t, x } ou { r, p: 1 } pour
+  // premier coup) et saboteurs de la manche suivante (sb.can : les derniers du classement) ; chacun choisit sa cible et son effet (présence sb = { r, t, x } ou { r, p: 1 } pour
   // passer), l'hôte valide (hostSabCollect : une seule attaque par cible, premier arrivé) ; « Manche suivante » ouvre
-  // la phase de sabotage (ph "sab", fin st.sbu) tant qu'un détenteur de jeton n'a pas choisi : la manche part quand
+  // la phase de sabotage (ph "sab", fin st.sbu) tant qu'un saboteur n'a pas choisi : la manche part quand
   // tous ont choisi ou passé, ou à la fin du temps (hostSabCheck). Au départ de la manche (sabStart), les choix
-  // deviennent les sabotages de la manche (sb.cur, sb.ci = manche) et les jetons sont dépensés. Pas de points
+  // deviennent les sabotages de la manche (sb.cur, sb.ci = manche) et le droit de saboter s'éteint. Pas de points
   // retirés : les effets gênent la cible pendant sa manche. La dernière manche ne se sabote pas.
-  const SAB_LEVELS = { 1: { every: 2, share: 0.5, keep: 1, win: 15 }, 2: { every: 1, share: 0.5, keep: 1, win: 15 } };
+  const SAB_LEVELS = { 1: { every: 2, share: 0.5, win: 15 }, 2: { every: 1, share: 0.5, win: 15 } };
   const SVGI = (d) => "<svg class='fxi' viewBox='0 0 24 24' aria-hidden='true'>" + d + "</svg>";
   const SAB_FX = {
     fog: { name: "Brouillard", sub: "Image floue 10 s", dur: 10, verb: "a brouillé", you: "t'a brouillé !", ann: "Image floue pendant 10 s",
@@ -688,9 +689,10 @@
   function sabAward() {
     const st = A.st, i = st.i;
     if (!sabOn() || A.mode !== "host") return;
-    const sb = Object.assign({ tok: {}, pend: [], cur: [], sh: [], no: [], ci: -1, aw: -1, r: -1 }, st.sb);
+    const sb = Object.assign({ can: [], pend: [], cur: [], sh: [], no: [], ci: -1, aw: -1, r: -1 }, st.sb);
     if (sb.aw === i) return;
-    sb.aw = i; sb.r = i + 1; sb.pend = [];
+    delete sb.tok;
+    sb.aw = i; sb.r = i + 1; sb.pend = []; sb.can = [];
     const ps = players(true).filter((p) => p.u && p.alive !== false);
     // bouclier pour la manche suivante : jeu trouvé du premier coup
     sb.sh = ps.filter((p) => { const x = p.r[i]; return x && (x[0] === 1 || x[0] === 2) && !x[3]; }).map((p) => p.u);
@@ -698,28 +700,27 @@
     sb.no = sb.ci === i ? (sb.cur || []).map((e) => e.t) : [];
     const L = sabLevel();
     if (i + 2 < st.seq.length && (i + 1) % L.every === 0) {
-      // jetons : le bas du classement (joueurs de cette manche), au moins le dernier, ex æquo compris
+      // saboteurs : le bas du classement après cette manche, au moins le dernier, ex æquo compris (pas le premier)
       const ranked = ps.filter((p) => p.r[i]).map((p) => ({ u: p.u, tot: totalOf(p.r) })).sort((a, b) => b.tot - a.tot);
       if (ranked.length >= 2) {
-        const k = Math.max(1, Math.floor(ranked.length * L.share)), cut = ranked[ranked.length - k].tot, tok = Object.assign({}, sb.tok);
-        for (const q of ranked) if (q.tot <= cut) tok[q.u] = Math.min(L.keep, (tok[q.u] | 0) + 1);
-        sb.tok = tok;
+        const k = Math.max(1, Math.floor(ranked.length * L.share)), cut = ranked[ranked.length - k].tot, top = ranked[0].tot;
+        sb.can = ranked.filter((q) => q.tot <= cut && q.tot < top).map((q) => q.u);
       }
     }
     st.sb = sb;
   }
   function sabHolders() {
     if (!A.st || !sabCanFor(A.st.i + 1)) return [];
-    const tok = A.st.sb.tok || {};
-    return players(true).filter((p) => p.u && p.alive !== false && (tok[p.u] | 0) > 0);
+    const can = A.st.sb.can || [];
+    return players(true).filter((p) => p.u && p.alive !== false && can.includes(p.u));
   }
   // cibles encore possibles pour le détenteur u : présentes, sans bouclier, pas sabotées à cette manche, pas déjà visées
   function sabTargetsFor(u) {
     const sb = (A.st && A.st.sb) || {}, taken = new Set((sb.pend || []).filter((e) => e.f !== u).map((e) => e.t));
     return players(true).filter((p) => p.u && p.u !== u && p.alive !== false && !(sb.sh || []).includes(p.u) && !(sb.no || []).includes(p.u) && !taken.has(p.u));
   }
-  // détenteurs de jeton qui n'ont encore ni choisi (choix accepté par l'hôte) ni passé ; un détenteur qui n'a
-  // personne à viser passe tout seul (il garde son jeton)
+  // saboteurs qui n'ont encore ni choisi (choix accepté par l'hôte) ni passé ; un saboteur qui n'a personne
+  // à viser passe tout seul
   function sabWaiting() {
     const hold = sabHolders();
     if (!hold.length) return [];
@@ -758,10 +759,8 @@
     if (!sb) return sb;
     if (!sabOn() || sb.r !== r) return Object.assign({}, sb, { cur: [], ci: r, pend: [] });
     const alive = new Set(players(true).filter((p) => p.alive !== false && p.u).map((p) => p.u));
-    const cur = (sb.pend || []).filter((e) => alive.has(e.t) && ((sb.tok || {})[e.f] | 0) > 0);
-    const tok = Object.assign({}, sb.tok);
-    for (const e of cur) tok[e.f] = (tok[e.f] | 0) - 1;
-    return Object.assign({}, sb, { tok, cur, ci: r, pend: [] });
+    const cur = (sb.pend || []).filter((e) => alive.has(e.t) && (sb.can || []).includes(e.f));
+    return Object.assign({}, sb, { can: [], cur, ci: r, pend: [] });
   }
 
   // ---- pendant la manche : effets subis (A.R.sab)
@@ -815,7 +814,7 @@
     const lastNext = on && i + 2 === st.seq.length;
     $("sabNote").classList.toggle("hidden", !lastNext);
     setHTML($("sabNote"), lastNext ? BOOM + "Dernière manche : plus de sabotage." : "");
-    // phase de sabotage : compte à rebours et état de chaque détenteur de jeton (cibles gardées secrètes)
+    // phase de sabotage : compte à rebours et état de chaque saboteur (cibles gardées secrètes)
     const ph = st.ph === "sab", left = ph ? Math.max(0, Math.ceil(((st.sbu || 0) - Date.now()) / 1000)) : 0;
     $("sabPhase").classList.toggle("hidden", !ph);
     $("sabWait").classList.toggle("hidden", !ph);
@@ -837,15 +836,14 @@
       }
       setHTML($("sabWait"), "Manche " + (i + 2) + " dans " + left + " s");
     }
-    // encart : j'ai un jeton et la manche suivante peut être sabotée
-    const mine = on && sabCanFor(i + 1) && ((sb.tok || {})[A.uid] | 0) > 0;
+    // encart : je fais partie des derniers et la manche suivante peut être sabotée
+    const mine = on && sabCanFor(i + 1) && (sb.can || []).includes(A.uid);
     $("sabCard").classList.toggle("hidden", !mine);
     if (mine) renderSabCard();
   }
   function renderSabCard() {
     const st = A.st, sb = st.sb, r = sb.r, me = A.uid, cfg = st.cfg;
-    const n = (sb.tok || {})[me] | 0;
-    let html = "<div class='sch'>" + BOOM + "<h2 class='grow'>Saboter</h2><span class='tokn'>" + n + " jeton" + (n > 1 ? "s" : "") + "</span></div>";
+    let html = "<div class='sch'>" + BOOM + "<h2 class='grow'>Saboter</h2><span class='tokn'>Manche " + (r + 1) + "</span></div>";
     const c = A.sbc && A.sbc.r === r ? A.sbc : null, acc = (sb.pend || []).find((e) => e.f === me);
     const doneRow = (txt) => "<div class='sabdone'>" + ICON_CHECK + "<span class='grow'>" + txt + "</span><button type='button' class='btn sm' data-sab-act='undo'>Annuler</button></div>";
     if (c && !c.p && !acc) {
@@ -854,7 +852,7 @@
       if (lost) { A.sbc = null; publish(); toast("Cette cible n'est plus disponible : choisis-en une autre.", 3500); }
       else { setHTMLa($("sabCard"), html + "<div class='sabdone'><span class='spin'></span><span class='grow'>Envoi du sabotage…</span></div>"); return; }
     }
-    if (A.sbc && A.sbc.r === r && A.sbc.p) { setHTMLa($("sabCard"), html + doneRow("Tu gardes ton jeton pour une prochaine manche.")); return; }
+    if (A.sbc && A.sbc.r === r && A.sbc.p) { setHTMLa($("sabCard"), html + doneRow("Tu ne sabotes personne à la manche " + (r + 1) + ".")); return; }
     if (A.sbc && A.sbc.r === r && acc) { setHTMLa($("sabCard"), html + doneRow("<b>" + esc(sabNameOf(acc.t)) + "</b> subira " + esc(SAB_FX[acc.x].name.toLowerCase()) + " à la manche " + (r + 1) + ".")); return; }
     // choix de la cible et de l'effet
     const all = players(true).filter((p) => p.u).map((p) => ({ p, tot: totalOf(p.r) })).sort((a, b) => b.tot - a.tot);
@@ -867,7 +865,7 @@
     const selC = cands.find((q) => q.p.u === sel.t);
     if (sel.t && (!selC || reason(selC.p))) sel.t = null;
     if (!sel.t) { const f = cands.find(({ p }) => !reason(p)); sel.t = f ? f.p.u : null; }
-    if (!sel.t) { setHTMLa($("sabCard"), html + "<div class='sabdone'>" + ICON_CHECK + "<span class='grow'>Personne ne peut être visé à cette manche : tu gardes ton jeton.</span></div>"); return; }
+    if (!sel.t) { setHTMLa($("sabCard"), html + "<div class='sabdone'>" + ICON_CHECK + "<span class='grow'>Personne ne peut être visé à la manche " + (r + 1) + ".</span></div>"); return; }
     const rk = (u) => all.findIndex((q) => q.p.u === u) + 1;
     html += "<div class='slab'>Cible</div><div class='stl'>" + cands.map(({ p, tot }) => {
       const why = reason(p), k = rk(p.u);
