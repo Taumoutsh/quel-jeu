@@ -548,10 +548,10 @@ svg.fxi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-wi
 .sabfeed .sfl svg { color: var(--bad-txt); width: 20px; height: 20px; }
 .sabnote { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 13px; color: var(--mut); }
 .sabwait { min-height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--line); background: var(--panel3); color: var(--mut); font-family: var(--fd); font-size: 16px; text-transform: uppercase; letter-spacing: .5px; }
-.playh { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.news { display: flex; align-items: center; gap: 6px; margin: 0; padding: 4px 11px; font-size: 13px; border-radius: 999px; background: var(--acc-soft); border: 1px solid rgba(244, 183, 64, .45); color: var(--txt); } /* annonce d'une nouveauté, dans la carte « Jouer » */
+.playh { display: flex; flex-direction: column; gap: 8px; } /* titre « Jouer », puis l'annonce centrée dessous */
+.news { display: flex; align-items: center; gap: 8px; align-self: center; margin: 0 0 4px; padding: 7px 16px; font-size: 15px; border-radius: 999px; background: var(--acc-soft); border: 1px solid rgba(244, 183, 64, .45); color: var(--txt); } /* annonce d'une nouveauté, dans la carte « Jouer » */
 .news b { color: var(--acc); font-family: var(--fd); text-transform: uppercase; letter-spacing: .4px; font-weight: 700; }
-.news .boom { width: 16px; height: 16px; color: var(--acc); }
+.news .boom { width: 19px; height: 19px; color: var(--acc); }
 .sabi { display: inline-flex; vertical-align: -3px; margin-left: 5px; color: var(--bad); }
 .sabi svg { width: 15px; height: 15px; }
 .shi { display: inline-flex; vertical-align: -3px; margin-left: 5px; color: var(--sea); } /* mon bouclier pour la manche suivante */
