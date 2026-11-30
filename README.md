@@ -30,7 +30,7 @@ Avec les suggestions activées, une liste de choix s'affiche quand il faut préc
 - **Jetons** : à la fin d'une manche, la moitié basse du classement (au moins le dernier, ex æquo compris) reçoit un jeton ; un seul gardé à la fois. « Parfois » : une manche sur deux ; « Souvent » : à chaque manche. Pas de jeton juste avant la dernière manche, qui ne se sabote pas.
 - **Choix** : sur l'écran des résultats, encart « Saboter » : une cible et un sabotage, ou « Passer » (le jeton est gardé) ; « Annuler » tant que la manche suivante n'a pas commencé. Quand l'hôte lance la suite, une phase de sabotage de 15 s s'ouvre si un détenteur de jeton n'a pas encore choisi ; la manche part dès que tous ont choisi ou passé, ou à la fin du temps (l'hôte ne peut pas la sauter).
 - **Sabotages** : Brouillard (image floue 10 s), Carte cachée (carte masquée 15 s), Sablier (le boost fond deux fois plus vite), Un essai de moins (avec 3 ou 5 essais), Sans aide (pas de suggestions, si elles sont activées).
-- **Protections** : un seul sabotage par cible et par manche (le premier choisi) ; pas deux manches de suite ; bouclier pour la manche suivante à qui trouve le jeu du premier coup.
+- **Protections** : un seul sabotage par cible et par manche (le premier choisi) ; pas deux manches de suite ; bouclier pour la manche suivante à qui trouve le jeu du premier coup. Un détenteur qui n'a personne à viser passe tout seul (il garde son jeton) : la manche suivante ne l'attend pas.
 - La cible voit l'annonce « … t'a brouillé ! » au début de la manche et une gélule rouge pendant l'effet ; les résultats récapitulent les sabotages de la manche.
 
 ## Multijoueur

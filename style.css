@@ -538,7 +538,7 @@ svg.fxi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-wi
 .sabphase .sph b.grow { color: var(--txt); font-family: var(--fd); text-transform: uppercase; letter-spacing: .4px; }
 .sabphase .sec { font-family: var(--fd); font-size: 20px; font-variant-numeric: tabular-nums; }
 .sabphase .sbar { height: 6px; border-radius: 999px; background: var(--well); overflow: hidden; }
-.sabphase .sbar i { display: block; height: 100%; background: var(--acc); transform-origin: left; transition: transform .25s linear; }
+.sabphase .sbar i { display: block; height: 100%; background: var(--acc); transform-origin: left; will-change: transform; }
 .sabphase .sh { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .sabphase .ok { color: var(--good); display: inline-flex; align-items: center; gap: 4px; }
 .sabphase .ok svg { width: 16px; height: 16px; }

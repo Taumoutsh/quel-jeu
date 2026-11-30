@@ -79,6 +79,12 @@ const bad = async (p) => { for (let k = 0; k < 3; k++) { await p.evaluate("QJ.su
     if (shot) await H.screenshot({ path: shot + "/sab-bilan.png" });
     const st2 = await H.evaluate("QJ.A.st.sb");
     check(st2.no.includes(u.G1), "la cible de cette manche est protégée à la suivante");
+    // personne à viser (l'hôte a un bouclier, Moyen est protégé) : le détenteur passe tout seul
+    check((st2.tok[u.G2] | 0) > 0 && st2.sh.includes(u.H), "jeton pour Dernier, bouclier pour l'hôte");
+    check(/Personne ne peut être visé/.test(await G2.innerText("#sabCard")) && !(await G2.$("#sabCard button[data-sab-act='go']")), "sans cible possible : message, rien à choisir");
+    check((await H.evaluate("QJ.A.st.ph")) === "rev" && (await H.evaluate("(()=>{const g=document.getElementById('bNext');return !g.classList.contains('hidden')})()")), "sans cible possible : pas d'attente, « Manche suivante » disponible");
+    // on retire le bouclier de l'hôte (état de l'hôte, publié) pour tester le reste de la phase
+    await H.evaluate("QJ.A.st = Object.assign({}, QJ.A.st, { sb: Object.assign({}, QJ.A.st.sb, { sh: [] }) }); QJ.publish()"); await wait(900);
     const holder = [[H, u.H], [G1, u.G1], [G2, u.G2]].find(([, id]) => (st2.tok[id] | 0) > 0);
     if (holder) {
       await holder[0].click("#sabCard button[data-sab-act='pass']"); await wait(400);
@@ -88,6 +94,10 @@ const bad = async (p) => { for (let k = 0; k < 3; k++) { await p.evaluate("QJ.su
     }
     await H.click("#bNext"); await wait(500);
     check((await H.evaluate("QJ.A.st.ph")) === "sab", "nouvelle phase de sabotage");
+    await H.evaluate("(()=>{const e=document.querySelector('#sabPhase .spin'); if (e) e.dataset.k='1'; const b=document.querySelector('#sabPhase .sbar i'); if (b) b.dataset.k='1';})()");
+    await wait(2300);
+    check(await H.evaluate("!!document.querySelector('#sabPhase .spin[data-k]') && !!document.querySelector('#sabPhase .sbar i[data-k]')"), "phase : roue et barre gardées d'une seconde à l'autre (pas reconstruites)");
+    check(/linear/.test(await H.evaluate("document.querySelector('#sabPhase .sbar i').style.transition")), "phase : barre en une seule transition linéaire");
     await H.waitForFunction("QJ.A.st.ph === 'play' && QJ.A.st.i === 2", null, { timeout: 20000 });
     check(true, "sans choix, la manche 3 part à la fin du temps");
     // manche 3 (avant-dernière) : plus de jetons ni de phase, mention « Dernière manche »

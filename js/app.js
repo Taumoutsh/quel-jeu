@@ -713,12 +713,18 @@
     const tok = A.st.sb.tok || {};
     return players(true).filter((p) => p.u && p.alive !== false && (tok[p.u] | 0) > 0);
   }
-  // détenteurs de jeton qui n'ont encore ni choisi (choix accepté par l'hôte) ni passé
+  // cibles encore possibles pour le détenteur u : présentes, sans bouclier, pas sabotées à cette manche, pas déjà visées
+  function sabTargetsFor(u) {
+    const sb = (A.st && A.st.sb) || {}, taken = new Set((sb.pend || []).filter((e) => e.f !== u).map((e) => e.t));
+    return players(true).filter((p) => p.u && p.u !== u && p.alive !== false && !(sb.sh || []).includes(p.u) && !(sb.no || []).includes(p.u) && !taken.has(p.u));
+  }
+  // détenteurs de jeton qui n'ont encore ni choisi (choix accepté par l'hôte) ni passé ; un détenteur qui n'a
+  // personne à viser passe tout seul (il garde son jeton)
   function sabWaiting() {
     const hold = sabHolders();
     if (!hold.length) return [];
     const sb = A.st.sb, done = new Set((sb.pend || []).map((e) => e.f));
-    return hold.filter((p) => { const c = sabChoiceOf(p); return !done.has(p.u) && !(c && c.r === sb.r && c.p); });
+    return hold.filter((p) => { const c = sabChoiceOf(p); return !done.has(p.u) && !(c && c.r === sb.r && c.p) && sabTargetsFor(p.u).length > 0; });
   }
   function hostSabCollect() {
     if (A.mode !== "host" || !A.st || (A.st.ph !== "rev" && A.st.ph !== "sab") || !sabCanFor(A.st.i + 1)) return;
@@ -814,10 +820,21 @@
     $("sabPhase").classList.toggle("hidden", !ph);
     $("sabWait").classList.toggle("hidden", !ph);
     if (ph) {
-      const frac = Math.max(0, Math.min(1, ((st.sbu || 0) - Date.now()) / (sabLevel().win * 1000)));
       const wait = new Set(sabWaiting().map((p) => p.u));
-      const rows = sabHolders().map((p) => "<div class='sh'>" + ava(p, 24) + "<b class='grow'>" + esc(p.name) + "</b>" + (wait.has(p.u) ? "<span class='mut'><span class='spin'></span> Choisit…</span>" : "<span class='ok'>" + ICON_CHECK + "Prêt</span>") + "</div>").join("");
-      setHTMLa($("sabPhase"), "<div class='sph'>" + BOOM + "<b class='grow'>Phase de sabotage</b><b class='sec'>" + left + " s</b></div><div class='sbar'><i style='transform:scaleX(" + frac.toFixed(2) + ")'></i></div>" + rows);
+      const rows = sabHolders().map((p) => "<div class='sh'>" + ava(p, 24) + "<b class='grow'>" + esc(p.name) + "</b>"
+        + (wait.has(p.u) ? "<span class='mut'><span class='spin'></span> Choisit…</span>" : !sabTargetsFor(p.u).length && !(sb.pend || []).some((e) => e.f === p.u) ? "<span class='mut'>Aucune cible</span>" : "<span class='ok'>" + ICON_CHECK + "Prêt</span>") + "</div>").join("");
+      const box = $("sabPhase");
+      setHTMLa(box, "<div class='sph'>" + BOOM + "<b class='grow'>Phase de sabotage</b><b class='sec'></b></div><div class='sbar'><i></i></div>" + rows);
+      const sec = box.querySelector(".sec"), bar = box.querySelector(".sbar i");
+      if (sec.textContent !== left + " s") sec.textContent = left + " s";
+      // barre : une seule transition linéaire jusqu'à la fin de la phase (fluide, au lieu d'un pas par rafraîchissement)
+      if (bar._sbu !== st.sbu) {
+        const rest = Math.max(0, (st.sbu || 0) - Date.now()), frac = Math.max(0, Math.min(1, rest / (sabLevel().win * 1000)));
+        bar._sbu = st.sbu;
+        bar.style.transition = "none"; bar.style.transform = "scaleX(" + frac + ")";
+        void bar.offsetWidth;
+        bar.style.transition = "transform " + rest + "ms linear"; bar.style.transform = "scaleX(0)";
+      }
       setHTML($("sabWait"), "Manche " + (i + 2) + " dans " + left + " s");
     }
     // encart : j'ai un jeton et la manche suivante peut être sabotée
@@ -850,6 +867,7 @@
     const selC = cands.find((q) => q.p.u === sel.t);
     if (sel.t && (!selC || reason(selC.p))) sel.t = null;
     if (!sel.t) { const f = cands.find(({ p }) => !reason(p)); sel.t = f ? f.p.u : null; }
+    if (!sel.t) { setHTMLa($("sabCard"), html + "<div class='sabdone'>" + ICON_CHECK + "<span class='grow'>Personne ne peut être visé à cette manche : tu gardes ton jeton.</span></div>"); return; }
     const rk = (u) => all.findIndex((q) => q.p.u === u) + 1;
     html += "<div class='slab'>Cible</div><div class='stl'>" + cands.map(({ p, tot }) => {
       const why = reason(p), k = rk(p.u);
@@ -2033,6 +2051,6 @@
   }
 
   // accès pour les tests automatisés
-  window.QJ = { A, speedFactor, speedPoints, players: (s) => players(s), randomPseudo, namePoints, locPoints, mapDist, buildSeq, submitGuess: (t, exact) => submitGuess(t, exact), startSolo, hostStart, validatePin, hostNext: () => hostNext(), SAB_FX, SAB_LEVELS, get pano() { return pano; } };
+  window.QJ = { A, speedFactor, speedPoints, players: (s) => players(s), randomPseudo, namePoints, locPoints, mapDist, buildSeq, submitGuess: (t, exact) => submitGuess(t, exact), startSolo, hostStart, validatePin, hostNext: () => hostNext(), publish: () => publish(), SAB_FX, SAB_LEVELS, get pano() { return pano; } };
   wire();
 })();
