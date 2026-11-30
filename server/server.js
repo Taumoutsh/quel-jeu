@@ -453,6 +453,7 @@ function cleanR(r) {
     if (!Array.isArray(x)) return null;
     const y = [int(x[0], 0, 3, 0), num(x[1], 0, 1000, 0), num(x[2], 0, 1000, 0), int(x[3], 0, 99, 0), num(x[4], -1, 1, -1), num(x[5], -1, 1, -1)];
     if (x.length > 6) y.push(num(x[6], 0, 500, 0));
+    if (x.length > 7) y.push(int(x[7], 0, 1, 0)); // aide utilisée (demande de précision) : pas de bouclier
     return y;
   });
 }

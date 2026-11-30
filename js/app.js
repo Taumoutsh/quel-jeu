@@ -702,8 +702,9 @@
     delete sb.tok;
     sb.aw = i; sb.r = i + 1; sb.pend = []; sb.can = [];
     const ps = players(true).filter((p) => p.u && p.alive !== false);
-    // bouclier pour la manche suivante : jeu trouvé du premier coup
-    sb.sh = ps.filter((p) => { const x = p.r[i]; return x && (x[0] === 1 || x[0] === 2) && !x[3]; }).map((p) => p.u);
+    // bouclier pour la manche suivante : jeu trouvé du premier coup, sans erreur et sans aide (pas de « Précise ! »
+    // suivi des propositions : x[7] = 1)
+    sb.sh = ps.filter((p) => { const x = p.r[i]; return x && (x[0] === 1 || x[0] === 2) && !x[3] && !x[7]; }).map((p) => p.u);
     // pas deux manches de suite : les cibles de cette manche sont protégées à la suivante
     sb.no = sb.ci === i ? (sb.cur || []).map((e) => e.t) : [];
     const L = sabLevel();
@@ -723,9 +724,13 @@
     return players(true).filter((p) => p.u && p.alive !== false && can.includes(p.u));
   }
   // cibles encore possibles pour le détenteur u : présentes, sans bouclier, pas sabotées à cette manche, pas déjà visées
+  // score total d'un joueur (par identifiant) au moment des résultats
+  function sabTotal(u) { const p = players(true).find((q) => q.u === u); return p ? totalOf(p.r) : 0; }
+  // cibles encore possibles pour le saboteur u : mieux classées que lui, présentes, sans bouclier, pas sabotées à
+  // cette manche, pas déjà visées
   function sabTargetsFor(u) {
-    const sb = (A.st && A.st.sb) || {}, taken = new Set((sb.pend || []).filter((e) => e.f !== u).map((e) => e.t));
-    return players(true).filter((p) => p.u && p.u !== u && p.alive !== false && !(sb.sh || []).includes(p.u) && !(sb.no || []).includes(p.u) && !taken.has(p.u));
+    const sb = (A.st && A.st.sb) || {}, taken = new Set((sb.pend || []).filter((e) => e.f !== u).map((e) => e.t)), mine = sabTotal(u);
+    return players(true).filter((p) => p.u && p.u !== u && p.alive !== false && totalOf(p.r) > mine && !(sb.sh || []).includes(p.u) && !(sb.no || []).includes(p.u) && !taken.has(p.u));
   }
   // saboteurs qui n'ont encore ni choisi (choix accepté par l'hôte) ni passé ; un saboteur qui n'a personne
   // à viser passe tout seul
@@ -748,7 +753,7 @@
     for (const e of sb.pend || []) { const c = choice[e.f]; if (c && c.t === e.t && c.x === e.x && !taken.has(e.t)) { pend.push(e); taken.add(e.t); delete choice[e.f]; } }
     for (const f of Object.keys(choice)) {
       const c = choice[f];
-      if (c.t === f || taken.has(c.t) || !alive.has(c.t) || (sb.sh || []).includes(c.t) || (sb.no || []).includes(c.t)) continue;
+      if (c.t === f || taken.has(c.t) || !alive.has(c.t) || (sb.sh || []).includes(c.t) || (sb.no || []).includes(c.t) || !(sabTotal(c.t) > sabTotal(f))) continue;
       pend.push({ f, t: c.t, x: c.x }); taken.add(c.t);
     }
     if (JSON.stringify(pend) === JSON.stringify(sb.pend || [])) return;
@@ -787,6 +792,16 @@
   }
   const mapVeiled = () => !!(A.R && A.R.sab && A.R.sab.x === "map" && sabLeft() > 0);
   let sabAnnT = 0;
+  // saboteur sans sabotage retenu à cette manche : cible prise par un autre (la manche est partie aussitôt) ou temps écoulé
+  function sabMissed(i) {
+    const m = A.sabMemo, sb = A.st && A.st.sb;
+    A.sabMemo = null;
+    if (!m || m.r !== i || !sb || sb.ci !== i || !m.had.length) return;
+    if ((sb.cur || []).some((e) => e.f === A.uid) || (A.sbc && A.sbc.r === i && A.sbc.p)) return;
+    const took = (sb.cur || []).filter((e) => m.had.includes(e.t));
+    if (took.length && took.length >= m.had.length) toast(sabNameOf(took[took.length - 1].f) + " a pris la dernière cible : pas de sabotage pour toi cette manche.", 5000);
+    else if (!(A.sbc && A.sbc.r === i)) toast("Temps écoulé : pas de sabotage pour toi cette manche.", 4500);
+  }
   function sabAnnounce() {
     const R = A.R, e = R && R.sab, el = $("sabAnn");
     clearTimeout(sabAnnT);
@@ -823,6 +838,8 @@
     const st = A.st;
     if (!st || A.screen !== "reveal") return;
     const on = sabOn(), i = st.i, sb = st.sb || {};
+    // souvenir de ma situation de saboteur, pour lui dire au départ de la manche pourquoi il n'a rien fait
+    if (on && sabCanFor(i + 1) && (sb.can || []).includes(A.uid)) A.sabMemo = { r: sb.r, had: sabTargetsFor(A.uid).map((p) => p.u) };
     revButtons();
     // sabotages de cette manche
     const cur = on && sb.ci === i ? sb.cur || [] : [];
@@ -879,11 +896,12 @@
     const sel = A.sabSel && A.sabSel.r === r ? A.sabSel : (A.sabSel = { r, t: null, x: "fog" });
     const fxs = SAB_ORDER.filter((k) => sabFxOk(k, cfg));
     if (!fxs.includes(sel.x)) sel.x = fxs[0];
-    const cands = all.filter(({ p }) => !p.me);
+    const myTot = totalOf(A.res);
+    const cands = all.filter(({ p, tot }) => !p.me && tot > myTot); // on ne vise que les joueurs mieux placés que soi
     const selC = cands.find((q) => q.p.u === sel.t);
     if (sel.t && (!selC || reason(selC.p))) sel.t = null;
     if (!sel.t) { const f = cands.find(({ p }) => !reason(p)); sel.t = f ? f.p.u : null; }
-    if (!sel.t) { setHTMLa($("sabCard"), html + "<div class='sabdone'>" + ICON_CHECK + "<span class='grow'>Personne ne peut être visé à la manche " + (r + 1) + ".</span></div>"); return; }
+    if (!sel.t) { setHTMLa($("sabCard"), html + "<div class='sabdone'>" + ICON_CHECK + "<span class='grow'>Personne devant toi ne peut être visé à la manche " + (r + 1) + ".</span></div>"); return; }
     const rk = (u) => all.findIndex((q) => q.p.u === u) + 1;
     html += "<div class='slab'>Cible</div><div class='stl'>" + cands.map(({ p, tot }) => {
       const why = reason(p), k = rk(p.u);
@@ -1304,7 +1322,7 @@
     if (nm && nm.url && !nm.url.startsWith("data:")) { const im2 = new Image(); im2.src = nm.url; }
     // déjà terminé (rechargement) ?
     if (A.res[i] && A.res[i][0] >= 2) { A.R.phase = "done"; showWait("Manche terminée", "En attente des autres joueurs…", fmt(roundPts(A.res[i])) + " pts"); }
-    else { showNamePanel(); sabAnnounce(); }
+    else { showNamePanel(); sabAnnounce(); sabMissed(i); }
     renderHud(); renderChips();
   }
   function hidePanels() { for (const p of ["pName", "pMap", "pWait"]) $(p).classList.add("hidden"); $("pMap").classList.remove("big"); $("bBig").textContent = "Agrandir"; setMapMini(false); }
@@ -1344,6 +1362,7 @@
     if (ev.k === "empty") return;
     if (ev.k === "vague") { setFb("warn", "Trop vague : tape le titre d'un jeu."); return; }
     if (ev.k === "precision") {
+      R.prec = 1; // demande de précision : plus de bouclier pour cette manche
       setFb("warn", "<b>Précise !</b> " + (ev.series ? "Il existe plusieurs jeux <i>" + esc(ev.series) + "</i>." : "« " + esc(text.trim()) + " » ne suffit pas.") + " Donne le titre complet.");
       if (A.st.cfg.hints && !noHelp() && ev.candidates) {
         $("cands").innerHTML = ev.candidates.map((c) => "<button type='button'>" + esc(c) + "</button>").join("");
@@ -1371,7 +1390,7 @@
     R.phase = "map";
     R.mapT0 = Date.now(); // « Carte cachée » : le décompte part maintenant
     R.namePts = namePoints(R.errors);
-    A.res[R.i] = [1, R.namePts, 0, R.errors, -1, -1]; publish();
+    A.res[R.i] = [1, R.namePts, 0, R.errors, -1, -1, 0, R.prec ? 1 : 0]; publish();
     hidePanels(); $("pMap").classList.remove("hidden");
     $("foundTxt").innerHTML = "✓ <b>" + esc(R.game.t) + "</b>" + (typo ? " <span class='mut'>(faute de frappe acceptée)</span>" : "") + " · +" + fmt(R.namePts) + " — où a été prise cette vue ?";
     $("bPin").disabled = true;
@@ -1386,7 +1405,7 @@
     const sec = R.t0 ? Math.max(0, Date.now() - R.t0) / 1000 * sabRate() : 0; // sablier saboté : le boost fond plus vite
     const spd = A.st.cfg.speed && R.pin && R.t0 ? speedPoints(sec, locPts, A.st.cfg) : 0;
     R.boostF = A.st.cfg.speed && R.t0 ? speedFactor(sec, A.st.cfg) : 0; // gélule figée à la validation
-    A.res[R.i] = [2, R.namePts, locPts, R.errors, Math.round(p.x * 1e4) / 1e4, Math.round(p.y * 1e4) / 1e4, spd];
+    A.res[R.i] = [2, R.namePts, locPts, R.errors, Math.round(p.x * 1e4) / 1e4, Math.round(p.y * 1e4) / 1e4, spd, R.prec ? 1 : 0];
     R.phase = "done"; publish();
     showWait(locPts >= 900 ? "Dans le mille !" : locPts >= 500 ? "Bien joué !" : "Jeu trouvé !", "Nom : " + fmt(R.namePts) + " · Position : " + fmt(locPts), "+" + fmt(R.namePts + locPts + spd), A.st.cfg.speed ? spd : null);
     hostCheck();
