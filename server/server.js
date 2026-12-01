@@ -103,7 +103,9 @@ function recordRoomGame(name, st, ip) {
   for (const g of Array.isArray(st.gone) ? st.gone : []) if (g && g.name) add(UID_RE.test(g.u || "") ? g.u : "g-" + g.peer, g.name, g.r);
   const players = [...byKey.values()].sort((a, b) => b.s - a.s);
   if (!players.length) return;
-  recordGame({ gen: st.gen.slice(0, 24), mode: "groupe", code: name.slice(3).toUpperCase(), pub: !!(st.cfg && st.cfg.pub === 1),
+  const sab = st.cfg && (st.cfg.sab === 1 || st.cfg.sab === 2) ? st.cfg.sab : 0;
+  // sab : mode Sabotage choisi pour la partie (0 non, 1 Parfois, 2 Souvent)
+  recordGame({ gen: st.gen.slice(0, 24), mode: "groupe", code: name.slice(3).toUpperCase(), pub: !!(st.cfg && st.cfg.pub === 1), sab,
     rounds: Array.isArray(st.seq) ? st.seq.length : 0, players });
 }
 async function gamesApi(req, res) {

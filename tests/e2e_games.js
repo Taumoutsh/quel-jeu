@@ -26,6 +26,7 @@ const playRound = async (p) => { await p.evaluate("QJ.submitGuess(QJ.A.R.game.t)
     const H = await open("Hôtesse"), G = await open("Invité");
     await H.click("#bHost"); await wait(900);
     for (let k = 0; k < 4; k++) { await H.click("#settings [data-step='-1']"); await wait(80); }
+    await H.click("#settings .seg[data-k='sab'] button[data-v='1']"); await wait(100); // mode Sabotage « Parfois »
     const code = (await H.innerText("#codeBox")).trim();
     await G.fill("#joinCode", code); await G.click("#bJoin"); await G.waitForFunction("QJ.A.screen === 'lobby'");
     await G.click("#bReady"); await wait(300); await H.click("#bReady");
@@ -38,6 +39,7 @@ const playRound = async (p) => { await p.evaluate("QJ.submitGuess(QJ.A.R.game.t)
     check(games.length === 2, "2 parties enregistrées, sans doublon (" + games.length + ")");
     check(solo && solo.rounds === 1 && solo.players.length === 1 && solo.players[0].n === "Solitaire" && solo.players[0].s === soloScore, "solo : pseudo, 1 manche, score " + soloScore + " (" + JSON.stringify(solo && solo.players) + ")");
     check(grp && grp.code === code && grp.rounds === 1 && grp.players.length === 2 && grp.players[0].n === "Hôtesse" && grp.players[1].n === "Invité" && grp.players[0].s > grp.players[1].s && !!Date.parse(grp.at), "groupe : code " + code + ", 2 joueurs classés par score, 1 manche, date (" + JSON.stringify(grp && grp.players) + ")");
+    check(grp && grp.sab === 1 && solo && !("sab" in solo), "mode Sabotage noté dans games.json pour la partie en groupe (sab = " + (grp && grp.sab) + ")");
     // page d'administration
     const A = await (await b.newContext({ viewport: { width: 1100, height: 850 } })).newPage(); A.on("pageerror", (e) => errs.push("admin: " + e));
     await A.goto(URL + "admin"); await A.fill("#pwd", "mdp-test"); await A.click("#login button[type=submit]"); await A.waitForSelector("#secs:not(.hidden)");
@@ -45,6 +47,7 @@ const playRound = async (p) => { await p.evaluate("QJ.submitGuess(QJ.A.R.game.t)
     await A.click("#secs button[data-s='games']"); await wait(500);
     const txt = (await A.innerText("#gamesCard")).replace(/\s+/g, " ");
     check(/2 parties · 1 en groupe · 1 en solo/.test(txt) && txt.includes(code) && /Hôtesse/.test(txt) && /Solitaire/.test(txt) && /1 manche/.test(txt) && /2 joueurs/.test(txt) && /\d{2}\/\d{2}\/\d{4}/.test(txt), "historique : « " + txt.slice(0, 220) + "… »");
+    check(/Sabotage Parfois/i.test(txt), "historique : mode Sabotage affiché pour la partie en groupe");
     const first = await A.evaluate(() => document.querySelector(".adm-game").innerText);
     check(first.includes(code), "la plus récente en premier");
     await A.fill("#gSearch", "solit"); await wait(200);

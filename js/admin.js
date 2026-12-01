@@ -10,6 +10,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const KIND = { position: "Position fausse", jeu: "Mauvais jeu", image: "Image inadaptée", autre: "Autre" };
   const STATUS = { open: "En attente", resolved: "Résolu", ignored: "Ignoré" };
+  const SABL = { 1: "Parfois", 2: "Souvent" }; // mode Sabotage d'une partie de l'historique (games.json, champ sab)
   const DISPO = window.REAL_PACK_DISPO || { maps: {}, scenes: {} };
   const S = { token: null, pack: null, games: {}, reports: [], overrides: { scenes: {} }, tab: "reports", sel: null, draft: null, map: null, played: [], sec: "views", gShown: 50 };
   let toastT = null;
@@ -223,7 +224,7 @@
     $("gList").innerHTML = shown.length ? shown.map((g) => {
       const d = new Date(g.at), ps = g.players || [];
       const date = isNaN(d) ? "?" : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }) + " · " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-      const mode = g.mode === "solo" ? "<span class='tag'>Solo</span>" : "<span class='tag acc'>Groupe</span>" + (g.code ? " <span class='mut'>" + esc(g.code) + "</span>" : "") + (g.pub ? " <span class='tag good'>public</span>" : "");
+      const mode = g.mode === "solo" ? "<span class='tag'>Solo</span>" : "<span class='tag acc'>Groupe</span>" + (g.code ? " <span class='mut'>" + esc(g.code) + "</span>" : "") + (g.pub ? " <span class='tag good'>public</span>" : "") + (g.sab ? " <span class='tag'>Sabotage " + esc(SABL[g.sab] || "") + "</span>" : "");
       return "<div class='adm-game'><div class='gh'><b>" + esc(date) + "</b>" + mode + "<span class='grow'></span><span class='mut'>" + ps.length + " joueur" + (ps.length > 1 ? "s" : "") + " · " + (g.rounds | 0) + " manche" + ((g.rounds | 0) > 1 ? "s" : "") + "</span></div>"
         + "<ol class='gp'>" + ps.map((p, k) => "<li><span class='gr'>" + (k + 1) + ".</span><span class='gn'>" + esc(p.n) + "</span><b>" + fmtN(p.s) + "</b></li>").join("") + "</ol></div>";
     }).join("") : "<p class='mut small'>" + (all.length ? "Aucune partie pour ce filtre." : "Aucune partie terminée pour l'instant.") + "</p>";
