@@ -137,7 +137,7 @@
       ["Assassin's Creed Shadows", "ac shadows"],
     ]},
     { s: "Far Cry", a: [], g: [
-      ["Far Cry 3"], ["Far Cry 4"], ["Far Cry 5"], ["Far Cry 6"], ["Far Cry Primal"], ["Far Cry New Dawn", "new dawn"],
+      ["Far Cry 2", "fc2", "farcry 2"], ["Far Cry 3"], ["Far Cry 4"], ["Far Cry 5"], ["Far Cry 6"], ["Far Cry Primal"], ["Far Cry New Dawn", "new dawn"],
     ]},
     { s: "Watch Dogs", a: [], g: [["Watch Dogs", "watch dogs 1"], ["Watch Dogs 2"], ["Watch Dogs: Legion", "watch dogs legion"]] },
     { s: "Tom Clancy's", a: ["tom clancy"], g: [
