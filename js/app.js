@@ -652,8 +652,8 @@
   //   (au moins le dernier, ex æquo compris) ; win : durée de la phase de sabotage (s). Pas de jeton gardé : le droit
   //   vaut pour la manche suivante seulement, et revient aux derniers du classement du moment.
   // Forces des effets : SAB_FX (dur : durée en secondes ; rate : vitesse du sablier).
-  // Déroulé, tenu par l'hôte dans st.sb : à la fin d'une manche (goReveal → sabAward), boucliers (jeu trouvé du
-  // premier coup) et saboteurs de la manche suivante (sb.can : les derniers du classement) ; chacun choisit sa cible et son effet (présence sb = { r, t, x } ou { r, p: 1 } pour
+  // Déroulé, tenu par l'hôte dans st.sb : à la fin d'une manche (goReveal → sabAward), protections (les cibles de
+  // cette manche, protégées à la suivante) et saboteurs de la manche suivante (sb.can : les derniers du classement) ; chacun choisit sa cible et son effet (présence sb = { r, t, x } ou { r, p: 1 } pour
   // passer), l'hôte valide (hostSabCollect : une seule attaque par cible, premier arrivé) ; « Manche suivante » ouvre
   // la phase de sabotage (ph "sab", fin st.sbu) tant qu'un saboteur n'a pas choisi : la manche part quand
   // tous ont choisi ou passé, ou à la fin du temps (hostSabCheck). Au départ de la manche (sabStart), les choix
@@ -677,13 +677,13 @@
   // logo du mode : une explosion
   const BOOM = "<svg class='boom' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 1.5 14.1 6.2 16.6 4 15.8 7.8 21.4 6.6 17.9 10.9 20.6 12 17.3 13.1 20.8 17.1 16.1 16.8 16.5 19.8 13.7 17.2 12 22.6 10 17.7 7.6 19.6 8.2 16.2 3 17.2 6.2 13.1 2.6 12 6.5 10.8 3.3 7 8 7.3 7.5 4.3 10.3 6.8Z'/><circle class='core' cx='12' cy='12' r='2.6'/></svg>";
   const SHIELD = "<svg class='fxi' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z'/></svg>";
-  // mon bouclier pour la manche suivante (jeu trouvé du premier coup sans aide, ou sabotée à cette manche), seulement
-  // quand quelqu'un peut saboter : juste une icône à côté de mon nom dans le tableau des résultats (demande du propriétaire)
+  // ma protection pour la manche suivante (sabotée à cette manche ; plus de bouclier pour un jeu trouvé du premier
+  // coup depuis la v1.12.0), seulement quand quelqu'un peut saboter : juste une icône à côté de mon nom dans le tableau des résultats (demande du propriétaire)
   function myShield() {
     const st = A.st, sb = st && st.sb;
     if (!sb || !sabCanFor(st.i + 1) || !(sb.can || []).length) return "";
-    const why = (sb.sh || []).includes(A.uid) ? "jeu trouvé du premier coup" : (sb.no || []).includes(A.uid) ? "sabotée à cette manche" : "";
-    return why ? "<span class='shi' title='Bouclier à la manche " + (st.i + 2) + " : personne ne peut te saboter (" + why + ")'>" + SHIELD + "<span class='sr'> (bouclier à la manche suivante)</span></span>" : "";
+    if (!(sb.no || []).includes(A.uid)) return "";
+    return "<span class='shi' title='Protégé à la manche " + (st.i + 2) + " : personne ne peut te saboter (sabotée à cette manche)'>" + SHIELD + "<span class='sr'> (protégé à la manche suivante)</span></span>";
   }
   const ICON_CHECK = "<svg class='fxi' viewBox='0 0 24 24' aria-hidden='true'><path d='M5 12l5 5 9-10'/></svg>";
   const sabOn = () => !!(A.st && A.st.cfg && A.st.cfg.sab && A.nroom && (A.mode === "host" || A.mode === "guest"));
@@ -711,9 +711,9 @@
     delete sb.tok;
     sb.aw = i; sb.r = i + 1; sb.pend = []; sb.can = [];
     const ps = players(true).filter((p) => p.u && p.alive !== false);
-    // bouclier pour la manche suivante : jeu trouvé du premier coup, sans erreur et sans aide (pas de « Précise ! »
-    // suivi des propositions : x[7] = 1)
-    sb.sh = ps.filter((p) => { const x = p.r[i]; return x && (x[0] === 1 || x[0] === 2) && !x[3] && !x[7]; }).map((p) => p.u);
+    // plus de bouclier pour un jeu trouvé du premier coup (v1.12.0, demande du propriétaire) : tout le monde peut être
+    // visé, dans les autres règles (mieux classé, présent, pas saboté à cette manche, une attaque par cible)
+    sb.sh = [];
     // pas deux manches de suite : les cibles de cette manche sont protégées à la suivante
     sb.no = sb.ci === i ? (sb.cur || []).map((e) => e.t) : [];
     const L = sabLevel();
@@ -732,14 +732,13 @@
     const can = A.st.sb.can || [];
     return players(true).filter((p) => p.u && p.alive !== false && can.includes(p.u));
   }
-  // cibles encore possibles pour le détenteur u : présentes, sans bouclier, pas sabotées à cette manche, pas déjà visées
   // score total d'un joueur (par identifiant) au moment des résultats
   function sabTotal(u) { const p = players(true).find((q) => q.u === u); return p ? totalOf(p.r) : 0; }
-  // cibles encore possibles pour le saboteur u : mieux classées que lui, présentes, sans bouclier, pas sabotées à
-  // cette manche, pas déjà visées
+  // cibles encore possibles pour le saboteur u : mieux classées que lui, présentes, pas sabotées à cette manche,
+  // pas déjà visées
   function sabTargetsFor(u) {
     const sb = (A.st && A.st.sb) || {}, taken = new Set((sb.pend || []).filter((e) => e.f !== u).map((e) => e.t)), mine = sabTotal(u);
-    return players(true).filter((p) => p.u && p.u !== u && p.alive !== false && totalOf(p.r) > mine && !(sb.sh || []).includes(p.u) && !(sb.no || []).includes(p.u) && !taken.has(p.u));
+    return players(true).filter((p) => p.u && p.u !== u && p.alive !== false && totalOf(p.r) > mine && !(sb.no || []).includes(p.u) && !taken.has(p.u));
   }
   // saboteurs qui n'ont encore ni choisi (choix accepté par l'hôte) ni passé ; un saboteur qui n'a personne
   // à viser passe tout seul
@@ -762,7 +761,7 @@
     for (const e of sb.pend || []) { const c = choice[e.f]; if (c && c.t === e.t && c.x === e.x && !taken.has(e.t)) { pend.push(e); taken.add(e.t); delete choice[e.f]; } }
     for (const f of Object.keys(choice)) {
       const c = choice[f];
-      if (c.t === f || taken.has(c.t) || !alive.has(c.t) || (sb.sh || []).includes(c.t) || (sb.no || []).includes(c.t) || !(sabTotal(c.t) > sabTotal(f))) continue;
+      if (c.t === f || taken.has(c.t) || !alive.has(c.t) || (sb.no || []).includes(c.t) || !(sabTotal(c.t) > sabTotal(f))) continue;
       pend.push({ f, t: c.t, x: c.x }); taken.add(c.t);
     }
     if (JSON.stringify(pend) === JSON.stringify(sb.pend || [])) return;
@@ -892,7 +891,7 @@
     const doneRow = (txt) => "<div class='sabdone'>" + ICON_CHECK + "<span class='grow'>" + txt + "</span><button type='button' class='btn sm' data-sab-act='undo'>Annuler</button></div>";
     if (c && !c.p && !acc) {
       // choix envoyé, pas encore validé par l'hôte ; refusé si la cible vient d'être prise ou protégée
-      const lost = (sb.pend || []).some((e) => e.t === c.t && e.f !== me) || (sb.sh || []).includes(c.t) || (sb.no || []).includes(c.t);
+      const lost = (sb.pend || []).some((e) => e.t === c.t && e.f !== me) || (sb.no || []).includes(c.t);
       if (lost) { A.sbc = null; publish(); toast("Cette cible n'est plus disponible : choisis-en une autre.", 3500); }
       else { setHTMLa($("sabCard"), html + "<div class='sabdone'><span class='spin'></span><span class='grow'>Envoi du sabotage…</span></div>"); return; }
     }
@@ -901,7 +900,7 @@
     // choix de la cible et de l'effet
     const all = players(true).filter((p) => p.u).map((p) => ({ p, tot: totalOf(p.r) })).sort((a, b) => b.tot - a.tot);
     const taken = new Set((sb.pend || []).filter((e) => e.f !== me).map((e) => e.t));
-    const reason = (p) => p.alive === false ? "Absent" : (sb.sh || []).includes(p.u) ? SHIELD + "Bouclier" : (sb.no || []).includes(p.u) ? "Sabotée à cette manche" : taken.has(p.u) ? "Déjà visée" : "";
+    const reason = (p) => p.alive === false ? "Absent" : (sb.no || []).includes(p.u) ? "Sabotée à cette manche" : taken.has(p.u) ? "Déjà visée" : "";
     const sel = A.sabSel && A.sabSel.r === r ? A.sabSel : (A.sabSel = { r, t: null, x: "fog" });
     const fxs = SAB_ORDER.filter((k) => sabFxOk(k, cfg));
     if (!fxs.includes(sel.x)) sel.x = fxs[0];
@@ -1371,7 +1370,7 @@
     if (ev.k === "empty") return;
     if (ev.k === "vague") { setFb("warn", "Trop vague : tape le titre d'un jeu."); return; }
     if (ev.k === "precision") {
-      R.prec = 1; // demande de précision : plus de bouclier pour cette manche
+      R.prec = 1; // demande de précision (notée en x[7])
       setFb("warn", "<b>Précise !</b> " + (ev.series ? "Il existe plusieurs jeux <i>" + esc(ev.series) + "</i>." : "« " + esc(text.trim()) + " » ne suffit pas.") + " Donne le titre complet.");
       if (A.st.cfg.hints && !noHelp() && ev.candidates) {
         $("cands").innerHTML = ev.candidates.map((c) => "<button type='button'>" + esc(c) + "</button>").join("");
