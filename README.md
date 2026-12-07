@@ -76,7 +76,7 @@ Ce que fait le serveur :
 ## Images
 
 - **Pack démo** : 6 jeux fictifs (« Chroniques d'Astral II », « Chroniques d'Astral : Origines », « Ferro Nexus III », « Lune Pâle », « Le Récif Perdu », « Néon Velours ») et 48 vues. Tout est dessiné par le code (`js/demo.js`). Le décor dépend de la région de la carte, donc la vue donne des indices sur l'endroit.
-- **Vrais jeux** : 1857 vues de 167 vrais jeux, trouvées en ligne, avec leur position sur la carte (`packs/vrais-jeux.js`). Chaque jeu a la même chance d'être tiré, quel que soit son nombre de vues.
+- **Vrais jeux** : 1894 vues de 167 vrais jeux, trouvées en ligne, avec leur position sur la carte (`packs/vrais-jeux.js`). Chaque jeu a la même chance d'être tiré, quel que soit son nombre de vues.
   - **Panoramas 360°** :
     - *The Legend of Zelda: Breath of the Wild* : 47 vues sur 29 lieux, tirées du projet de fan [Zelda BotW Street View](https://nassimsoftware.github.io/zeldabotwstreetview/) (Nassim's Software), qui fournit aussi la carte et la position de chaque vue.
     - *The Elder Scrolls V: Skyrim* : 13 vues (Solitude, Markarth, Riften, Windhelm, Collège de Fortdhiver…) tirées de [Skyrim Panoramas](https://www.snakebytestudios.com/articles/gaming/skyrim-panoramas/) (Snakebyte Studios), placées sur la carte papier du jeu.
@@ -105,13 +105,13 @@ Ce que fait le serveur :
     | Zelda: Tears of the Kingdom | Hyrule central, village Rito, Lurelin, hautes terres d'Akkala, ville Goron |
     | Pokémon Écarlate et Violet | Levincia, Porto Marinada, Montenevera, Cascarrafa, Artazon, Medali, Los Platos, Ligue Pokémon de Paldea |
     | Final Fantasy XV | Lestallum (Cleigne), Cap Caem, Galdin Quay, Pont vers Insomnia (Leide), Disque de Cauthess (Duscae), Hammerhead, Vesperpool, Aire de repos de Taelpar, Aire de repos de Longwythe, Tour de Costlemark, Hammerhead (vue en hauteur), Galdin Quay (le ponton), Lestallum (le marché), Rock of Ravatogh, Cap Shawe |
-    | Hollow Knight | Dirtmouth, routes oubliées, Vertchemin, Cité des Larmes, pic de cristal, Colisée des Fous, Village des Mantes (Seigneurs Mantes), Ruche (Chevalier de la Ruche), Antre de Nosk (Deepnest), Antre du Défenseur d'excréments (Voies royales) |
-    | Yakuza Kiwami 2 | Theater Square, Millennium Tower, Pink Street, Tenkaichi Street, Nakamichi Street (Kamurocho), Champion District, Shichifuku Street, Taihei Boulevard |
+    | Hollow Knight | Dirtmouth, routes oubliées, Vertchemin, Cité des Larmes, pic de cristal, Colisée des Fous, Village des Mantes (Seigneurs Mantes), Ruche (Chevalier de la Ruche), Antre de Nosk (Deepnest), Antre du Défenseur d'excréments (Voies royales), Hornet Sentinelle (Bord du Royaume), Sanctuaire des âmes, Temple de l'Œuf noir |
+    | Yakuza Kiwami 2 | Theater Square, Millennium Tower, Pink Street, Tenkaichi Street, Nakamichi Street (Kamurocho), Champion District, Shichifuku Street, Taihei Boulevard, Club Sega (Theater Square), Club Sega (Nakamichi), Kyushu No.1 Star, MEB (Men's Entertainment Box) |
     | The Elder Scrolls Online | Daggerfall, Wayrest, Elden Root, Mournhold, Vivec, Sentinelle, Anvil, Cité impériale, Balmora, Rifton (Riften) |
     | World of Warcraft | Hurlevent, Forgefer, Baie-du-Butin, ruines de Lordaeron, Lune-d'Argent (Quel'Thalas), Mont Rochenoire (Blackrock Mountain) |
     | Mafia: Definitive Edition | Bar de Salieri (Little Italy), Aéroport de Lost Heaven, Works Quarter, Hôtel de ville (Central Island), Porte de Chinatown, Dépôt postal fédéral, Église d'Oakwood, Gare centrale (Works Quarter), Galerie d'art de Lost Heaven, Fourrière des douanes fédérales, Clark's Motel, Autodrome de Lost Heaven, Old Ford Bridge, Musée d'histoire de Lost Heaven, Marina du comté nord |
     | Mafia III | Opéra, hôtel de ville, églises de Frisco Fields et de Pointe Verdun, fresque de Delray Hollow |
-    | Sleeping Dogs | Business District (Central), North Point, Kennedy Town, Aberdeen, Cimetière de Hong Kong, Victoria Park, Government House, Parc de Yau Ling, Boardwalk (promenade), Maison de Two Chin, Waterfront, Golden Koi, Yau Ling Courts |
+    | Sleeping Dogs | Business District (Central), North Point, Kennedy Town, Aberdeen, Cimetière de Hong Kong, Victoria Park, Government House, Parc de Yau Ling, Boardwalk (promenade), Maison de Two Chin, Waterfront, Golden Koi, Yau Ling Courts, Kennedy Docks, Aberdeen Sewage Outflow |
     | Assassin's Creed Brotherhood | Colisée, arc de Constantin, Panthéon (Rome), Château Saint-Ange, Île Tibérine (repaire), Pont Saint-Ange |
     | Assassin's Creed Revelations | Sainte-Sophie, Palais de Topkapı, Port de Galata, Hippodrome, Tour de Galata |
     | Assassin's Creed Mirage | Ville ronde, Harbiyah, Karkh, Abbasiyah (Bagdad) |
@@ -141,8 +141,8 @@ Ce que fait le serveur :
     | Tom Clancy's The Division 2 | Capitole, Federal Triangle, Downtown East, Lincoln Memorial, Archives nationales, Monument à Washington, Maison-Blanche, Eisenhower Executive Office Building |
     | Euro Truck Simulator 2 | Londres, Paris, Berlin, Prague, Vienne, Cologne, Milan, Liverpool, Cracovie, Hanovre |
     | American Truck Simulator | Los Angeles, Las Vegas, San Francisco, Phoenix, Sacramento, San Diego, Tucson, Oakland (port), Reno, Elko |
-    | Final Fantasy XII | Cité impériale d'Archadès, Jahara, terre des Garifs, Mont Bur-Omisace, Plaine d'Ozmone, Bois de Feywood, Forteresse de Nalbina, Côte de Phon, Hauts plateaux de Tchita, Cité céleste de Bhujerba, Nécropole de Nabudis, Tombeau de Raithwall, Steppe de Cerobi |
-    | Dragon's Dogma | Cathédrale de Gran Soren, Tour de Lune-Bleue, Le Campement, Butte de Hillfigure, Bois de la Sorcière, Cassardis, Les Catacombes, Le Grand Mur (campement), Pierres du Courage, Vieille Garnison |
+    | Final Fantasy XII | Cité impériale d'Archadès, Jahara, terre des Garifs, Mont Bur-Omisace, Plaine d'Ozmone, Bois de Feywood, Forteresse de Nalbina, Côte de Phon, Hauts plateaux de Tchita, Cité céleste de Bhujerba, Nécropole de Nabudis, Tombeau de Raithwall, Steppe de Cerobi, Cité ancienne de Giruvegan, Cavernes de Zertinan |
+    | Dragon's Dogma | Cathédrale de Gran Soren, Tour de Lune-Bleue, Le Campement, Butte de Hillfigure, Bois de la Sorcière, Cassardis, Les Catacombes, Le Grand Mur (campement), Pierres du Courage, Vieille Garnison, Repaire des bandits |
     | Dark Souls II | Majula, Tour de flamme de Heide, Bastille perdue, Donjon de fer, Forêt des géants déchus, Château de Drangleic, Donjon d'Aldia, Ravin noir, Quai de Personne, Sanctuaire de l'hiver |
     | Shadow of the Colossus | Temple de l'Adoration, Clairière ombragée (nord-ouest), Chutes brumeuses, Gorge de l'arche de pierre, Falaise de l'est, Forteresse du désert, Forêt d'automne, Sceau brisé, Cap de l'ouest, Repaire sur la mesa, Marais asséché, Pont du nord, Terres dévastées |
     | The Legend of Zelda: Echoes of Wisdom | Bourg d'Hyrule, Village Cocorico, Village Goron, Village Gerudo, Lac Hylia, Ranch d'Hyrule, Village de Suthorn, Lac Cœur, Village Zora de la rivière, Sanctuaire du Nord |
@@ -173,7 +173,7 @@ Ce que fait le serveur :
     | Overwatch 2 | King's Row (Londres), Dorado (Mexique), Ilios (Grèce), Busan (Corée du Sud), Paraíso (Rio de Janeiro), Blizzard World (Californie), Numbani (Nigeria), Rialto (Venise), Havane (Cuba), Watchpoint : Gibraltar, Circuit Royal (Monaco), Temple d'Anubis (Égypte), Lijiang Tower (Chine), Runasapi (Pérou), Midtown (New York) |
     | Arma 3 | Kavala, Aéroport international d'Altis, Sofia, Zaros, Neochori |
     | Team Fortress 2 | 2Fort : le pont, 2Fort : salle des renseignements RED, 2Fort : remparts RED, 2Fort : cour RED, 2Fort : entrée de la spirale RED |
-    | Minecraft Dungeons | Squid Coast, Soggy Swamp, Redstone Mines, Desert Temple, Highblock Halls, Obsidian Pinnacle, Pumpkin Pastures, Cacti Canyon, Fiery Forge, Creeper Woods |
+    | Minecraft Dungeons | Squid Coast, Soggy Swamp, Redstone Mines, Desert Temple, Highblock Halls, Obsidian Pinnacle, Pumpkin Pastures, Cacti Canyon, Fiery Forge, Creeper Woods, Arch Haven |
     | Left 4 Dead 2 | The Parish : débarquement du bateau, The Parish : Bienville Park, The Parish : statue équestre, The Parish : gare routière, The Parish : marché du front de mer, The Parish : boutique vaudou |
     | Dishonored | Prison de Coldridge, Place Holger, Île de Kingsparrow, Le pub des Hound Pits, Distillerie de whiskey de Dunwall, Tour de l'horloge, Pont de Kaldwin, Tour de Dunwall, Abattoir Rothwild, Berges du quartier des Drapers |
     | The Last of Us | Boston : le Capitole, Barrage de Tommy (Wyoming), Université du Colorado oriental, Salt Lake City, Seattle, Santa Barbara, Île Catalina, Waverly Township, Hôpital Saint Mary (Salt Lake City) |
@@ -194,7 +194,7 @@ Ce que fait le serveur :
     | Wuthering Waves | Avinoleum : tour de l'Ascension, Avinoleum : ruines de la salle d'escrime, Avinoleum : tour de l'Unité, Avinoleum : tour du Salut, Avinoleum : jardin de Zargon, Avinoleum : voie de l'Octroi, Avinoleum : ruines du dépôt titulaire |
     | Final Fantasy VII Rebirth | Kalm, Junon, Région de Nibelheim, Gongaga |
     | Black Myth: Wukong | Montagne du Vent Noir : à l'orée de la forêt, Montagne du Vent Noir : temple de Guanyin, Montagne du Vent Noir : sentier du Serpent, Montagne du Vent Noir : devant la caverne, Montagne du Vent Noir : pic Bodhi, Montagne du Vent Noir : collines de l'avant, Montagne du Vent Noir : bosquet de la Griffe du Loong, Montagne du Vent Noir : collines de l'arrière |
-    | Infinity Nikki | Florawish : guilde des stylistes, Florawish : puits de la Fortune, Colline des Reliques, Résidence du maire (Florawish), Cabane du chasseur d'insectes, Florawish : auberge Daisy, Florawish : sanctuaire de l'Observateur |
+    | Infinity Nikki | Florawish : guilde des stylistes, Florawish : puits de la Fortune, Colline des Reliques, Résidence du maire (Florawish), Cabane du chasseur d'insectes, Florawish : auberge Daisy, Florawish : sanctuaire de l'Observateur, Ancien mémorial de Florawish, Centre de soutien des activités de la prairie |
     | Firewatch | Hawk's Rest, Lac Jonesy, Thunder Canyon, Téléphérique de Thorofare, Beartooth Point, Grotte 452, Two Forks Lookout, Largage de ravitaillement, Cottonwood Creek, Cache 241, Cache 302 |
     | Life is Strange | Le phare, La casse (American Rust), Two Whales Diner, Blackwell Academy, La grange (the barn), Le château d'eau, Parking de Blackwell, La plage (camping-car de Frank) |
     | Need for Speed Unbound | City Pier, Planque de Rüdiger, Garage Rydell's Rydes, Storm Drain, Dômes de la carrière, Usine automobile (piste d'essai), Port d'Edgewater, Chantier de Griffith, Parc d'Underwood, Tunnel de Jefferson, Powderhound, Université |
@@ -225,25 +225,25 @@ Ce que fait le serveur :
     | 7 Days to Die | Haven Hotel, Navezgane Athletics Complex, Installation Blue Ridge, Jack's Lumber Mill, Correa Rockworx, Fort Choppa, Hurry Harry's, Navezgane Corrections, Trader Rekt, Fort Bags, Town Hall (Navezgane), Minotaur Theater, Fort Quonset, Pal's Marina, Mortician's House |
     | Hunt: Showdown | Pitching Crematorium, Stillwater Bend, Lockbay Docks, Darrow Livestock, Cyprus Huts, Port Reeker, Alice Farm, Alain & Son's Fish, Davant Ranch, Scupper Lake, The Chapel of Madonna Noire, Healing Waters Church |
     | Clair Obscur: Expedition 33 | Village gestral, Le Carrousel, Casino volant, Colisée de Sirène, Île des Visages, Lumière, Robe de Sirène, Cimetière flottant, Île des Yeux, Sables blancs, Cœurs gelés, Cimetière des lames, Forêt cramoisie |
-    | Test Drive Unlimited 2 | Zenith loft, Salines mansion, Seaside apartment, Portinatx residence, Fujinoki residence, Sant Jordi residence, Sant Llorenç hacienda, Fontanelles house, Eivissa house, Santa Eulària residence, Porroig house, Caletes house |
+    | Test Drive Unlimited 2 | Zenith loft, Salines mansion, Seaside apartment, Portinatx residence, Fujinoki residence, Sant Jordi residence, Sant Llorenç hacienda, Fontanelles house, Eivissa house, Santa Eulària residence, Porroig house, Caletes house, Caravan, Sant Rafael hacienda |
     | Apex Legends | Le Baromètre, Ship Fall, North Pad, Le Moulin (The Mill), Storm Catcher, Cenote Cave, Checkpoint, L'Antenne (The Antenna), Repaire des Prowlers (Prowler Den) |
-    | Skull and Bones | Three Brothers, Île Michel, Sunken Goldmine, The Oubliette, Great Ukuta, Dragon's Back, Return Fleet Bight, Vorona Falls, Ruined Lighthouse, Dutchman's Camp |
+    | Skull and Bones | Three Brothers, Île Michel, Sunken Goldmine, The Oubliette, Great Ukuta, Dragon's Back, Return Fleet Bight, Vorona Falls, Ruined Lighthouse, Dutchman's Camp, Sainte-Anne |
     | Borderlands 2 | Sanctuary, Opportunity, Friendship Gulag, Bloodshot Stronghold, Frostburn Canyon, Southern Shelf Bay, Thousand Cuts, Lynchwood, Tundra Express, Wildlife Exploitation Preserve |
     | Alan Wake | Bright Falls (Bright's Diner), Stucky's Gas Station, Cauldron Lake Lodge, Sparkling River Estates, station KBF-FM, ville fantôme, Mirror Peak, Lovers' Peak, Bright Falls Coal Mine Museum, Elderwood National Park (centre d'accueil) |
     | Ni no Kuni: La Vengeance de la Sorcière Céleste | Castaway Cove, Al Mamoon, Ding Dong Dell, Hamelin, Nevermore, la Fée-Terre, Temple des Épreuves, Yule |
-    | Among Us (vues d'*Among Us 3D*, carte de la Skeld) | Cafétéria, Infirmerie, Armes, Navigation, Stockage, Réacteur, Boucliers, Sécurité, Administration, Oxygène (O2) |
+    | Among Us (vues d'*Among Us 3D*, carte de la Skeld) | Cafétéria, Infirmerie, Armes, Navigation, Stockage, Réacteur, Boucliers, Sécurité, Administration, Oxygène (O2), Communications |
     | Burnout Paradise | Quartier général des garde-côtes, Maplemount Country Club, Paradise Square, Stade des Wildcats, Barrage de Rockridge, Waterfront Plaza, Dead Man's Edge, Auto Repair (Sunset Valley, nord), Auto Repair (Sunset Valley, sud), Auto Repair (Heartbreak Hills), Auto Repair (Big Surf), Auto Repair (South Bay) |
-    | Tower of Fantasy | Usines et fermes de Banges, quai de Loen, ruines de la station de signal, forêt du Septième Jour, tour Omnium de Navia, Cimetière d'Astra, Anchorville, Ceinture rouillée (Rusty Belt), Piliers cramoisis |
+    | Tower of Fantasy | Usines et fermes de Banges, quai de Loen, ruines de la station de signal, forêt du Septième Jour, tour Omnium de Navia, Cimetière d'Astra, Anchorville, Ceinture rouillée (Rusty Belt), Piliers cramoisis, Banges Tech, Quai de Banges, Abri HT201 |
     | Fallout 2 (plans de zones isométriques du jeu) | Arroyo, Klamath, New Reno, Vault City, la Tanière (Den), Gecko, Redding, Broken Hills, Navarro (base principale), Ghost Farm |
     | South Park: The Stick of Truth | École primaire de South Park, Hôtel de ville, Terrain de basket du parc, Centre communautaire de Park County, U-Stor-It, Ferme, Centre commercial de South Park, Étang de Stark, Rédaction du journal (News Office), Banque de South Park, Maison de Cartman, Maison de Kyle, Maison de Kenny |
     | LEGO City Undercover | Commissariat, château de Fort Meadows, île de Lady Liberty, Unisphère, aéroport, Honey Hotel, île Albatross, tour Fusileani, Mont Cashmore, Bibliothèque de LEGO City |
-    | Outer Wilds | Timber Hearth, Brittle Hollow, Giant's Deep, Jumeaux du sablier (Ash Twin), Hollow's Lantern, Ember Twin (canon gravitationnel), Canon sondeur orbital, Dark Bramble (cimetière nomaï), Interloper (cœur de la comète) |
+    | Outer Wilds | Timber Hearth, Brittle Hollow, Giant's Deep, Jumeaux du sablier (Ash Twin), Hollow's Lantern, Ember Twin (canon gravitationnel), Canon sondeur orbital, Dark Bramble (cimetière nomaï), Interloper (cœur de la comète), Station solaire (Sun Station) |
     | Pathologic 2 | Théâtre, Cathédrale, La Coquille (The Nutshell), Mairie, Hospice d'Aspity, Antre du Haruspice, Shekhen, La Termitière, Le Cœur brisé, Stillwater d'Eva, La Gare, Loft de Peter, Forteresse de Notkin, Cachette de Rubin |
     | Soulmask | Pyramide de la forêt tropicale, Pyramide du désert, Pyramide de la montagne enneigée, Pyramide du plateau, Pyramide de la colline |
-    | Schedule I | Grange, Casino, Motel, Hyland Auto, Agence immobilière de Ray, Entrepôt, Laverie, Lave-auto Top Dog, Taco Ticklers |
-    | Control | Salle du conseil, Exécutif central, Cafétéria, Affaires exécutives, Salle du courrier, Courrier mort, Bureau du directeur, Département des communications, Comptabilité, Pneumatiques |
+    | Schedule I | Grange, Casino, Motel, Hyland Auto, Agence immobilière de Ray, Entrepôt, Laverie, Lave-auto Top Dog, Taco Ticklers, Bureau de poste, Bleuball's Boutique, Atelier clandestin (Sweatshop), Église, Bungalow, Thrifty Threads |
+    | Control | Salle du conseil, Exécutif central, Cafétéria, Affaires exécutives, Salle du courrier, Courrier mort, Bureau du directeur, Département des communications, Comptabilité, Pneumatiques, Salle du courrier (aile ouest) |
     | God of War Ragnarök | Mines de Jarnsmida, Sables de Sverd, Niðavellir |
-    | The Planet Crafter | Cénote, Chute d'eau, Grottes arc-en-ciel, Chutes rouges, Rivière aux champignons, Chutes de sable, Désert de dunes, Porte des étoiles (désert de la Porte), Cascades, Aiguilles fissurées, Champs de soufre |
+    | The Planet Crafter | Cénote, Chute d'eau, Grottes arc-en-ciel, Chutes rouges, Rivière aux champignons, Chutes de sable, Désert de dunes, Porte des étoiles (désert de la Porte), Cascades, Aiguilles fissurées, Champs de soufre, Paradis perdu |
     | Grand Theft Auto VI (carte officielle « Visit Leonida ») | Starlet Motel à Port Gellhorn, Sahara Arena (Downtown Vice City), Watson Bay, The Rusty Anchor à Key Lento, Ambrosia, Hotel Valetta à Vice Beach, La Perle (Vice City), Stockyard (Vice City), Peacock Bay (Vice City) |
     | The Legend of Zelda: Tears of the Kingdom | Hyrule central (vers le château), Village Rito, Village Lurelin, Hautes terres d'Akkala, Ville Goron, Ville Gerudo, Village de Hateno, Pics jumeaux, Île d'Eventide, Village de Kakariko, Ruines de Typhlo, Tarrey Town, Forêt korogu |
     | Disco Elysium (positions de la carte interactive du wiki) | Whirling-in-Rags, Le Monument, Librairie, La Promenade, Bâtiment FELD, Secrétariat du port |
@@ -251,7 +251,7 @@ Ce que fait le serveur :
     | Yakuza 0 (plan de Kamurocho de Yakuza 0) | M Store (Hotel District), Poppo, rue Tenkaichi, Kotobuki Drugs, Smile Burger (Nakamichi), Don Quijote |
     | Far Cry 2 | Shwasana, Fort, Scrap Salvage, Commissariat |
     | Honkai: Star Rail (Okhema, positions de la carte interactive du wiki) | Marmoreal Market, Kephale Plaza, Path of Parting, Hall of Respite, Overflowing Bath, Court of Seasons, Marmoreal Palace |
-    | Fable (captures de Fable Anniversary) | Windmill Hill, Snowspire, Archon's Folly, Oakvale, Twinblade's Camp, Lychfield Graveyard, Barrow Fields, Fisher Creek, Bowerstone |
+    | Fable (captures de Fable Anniversary) | Windmill Hill, Snowspire, Archon's Folly, Oakvale, Twinblade's Camp, Lychfield Graveyard, Barrow Fields, Fisher Creek, Bowerstone, Rose Cottage, Orchard Farm, Temple of Avo, Knothole Glade, Necropolis, Lookout Point |
 
     Les captures portant le logo ou le nom du jeu ont été écartées. Les positions ont été relevées à la main sur les cartes (noms de lieux quand la carte en a, sinon repères visibles) : elles sont justes à quelques pourcents de la carte.
   - La visionneuse affiche une capture plate en plein écran ; on la déplace en glissant et on zoome comme pour un 360°.
