@@ -22,9 +22,11 @@ RUN --mount=type=cache,id=quel-jeu-images,target=/cache \
     && mkdir -p packs/img && cp /cache/*.jpg /cache/dispo.js packs/img/
 
 # 2. Serveur Node (fichiers statiques + salles multijoueur)
-FROM node:22-alpine
+FROM node:24-alpine
 # npm, npx, corepack et yarn ne servent pas à l'exécution : ils embarquent leurs propres
-# dépendances (cross-spawn 7.0.6, CVE-2026-137199…) que les scanners d'images signalent.
+# dépendances, que les scanners d'images signalent à chaque faille. Node 24 plutôt que 22 :
+# son npm (11) n'embarque plus cross-spawn, alors que celui de Node 22 (npm 10) garde
+# cross-spawn 7.0.6 (CVE-2026-137199) dans la couche de base, que ce rm ne fait que masquer.
 RUN rm -rf /usr/local/lib/node_modules /opt/yarn-* \
     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app
