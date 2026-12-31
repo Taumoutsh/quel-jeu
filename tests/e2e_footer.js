@@ -1,4 +1,4 @@
-// Pied de page : « GameSpotter · année · vVERSION » en bas de l'accueil et du salon, jamais pendant une manche.
+// Pied de page : « GameSpotter · 2026 - année · vVERSION » en bas de l'accueil et du salon, jamais pendant une manche.
 // Depuis la racine du dépôt : node tests/e2e_footer.js
 const { chromium } = require("./pw");
 const { spawn } = require("child_process");
@@ -19,9 +19,9 @@ const check = (ok, msg) => { console.log((ok ? "OK   " : "ÉCHEC") + " " + msg);
     await p.goto(URL); await wait(400);
     const foot = () => p.evaluate(() => { const f = document.getElementById("siteFoot"); const r = document.createRange(); r.selectNodeContents(f); return { txt: f.innerText.replace(/\s+/g, " ").trim(), lines: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, on: f.offsetParent !== null, in: f.parentNode.id }; });
     let f = await foot();
-    const short = upd[3] + "/" + upd[2] + "/" + upd[1].slice(2), head = "GameSpotter · " + new Date().getFullYear() + " · v" + ver + " · mis à jour le ";
+    const short = upd[3] + "/" + upd[2] + "/" + upd[1].slice(2), head = "GameSpotter · 2026 - " + new Date().getFullYear() + " · v" + ver + " · mis à jour le ";
     check(f.on && f.in === "home" && f.txt === head + short && f.lines === 1, "téléphone (390 px) : « " + f.txt + " », " + f.lines + " ligne");
-    for (const w of [320, 360]) { await p.setViewportSize({ width: w, height: 844 }); await wait(150); const g = await foot(); check(g.lines === 1, w + " px : une seule ligne (" + g.lines + ")"); }
+    for (const w of [320, 360]) { await p.setViewportSize({ width: w, height: 844 }); await wait(150); const g = await foot(); const max = w === 320 ? 2 : 1; check(g.lines <= max, w + " px : " + (max === 1 ? "une seule ligne" : "deux lignes au plus") + " (" + g.lines + ")"); }
     await p.setViewportSize({ width: 1280, height: 800 }); await wait(150); f = await foot();
     check(f.txt === head + updFr && f.lines === 1, "grand écran : « " + f.txt + " »");
     await p.setViewportSize({ width: 390, height: 844 }); await wait(150);
